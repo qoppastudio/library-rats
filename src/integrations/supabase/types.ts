@@ -109,6 +109,49 @@ export type Database = {
           },
         ];
       };
+      challenge_editions: {
+        Row: {
+          challenge_id: string;
+          created_at: string;
+          edition: string;
+          total_pages: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          challenge_id: string;
+          created_at?: string;
+          edition: string;
+          total_pages: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          challenge_id?: string;
+          created_at?: string;
+          edition?: string;
+          total_pages?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "challenge_editions_challenge_id_fkey";
+            columns: ["challenge_id"];
+            isOneToOne: false;
+            referencedRelation: "challenges";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "challenge_editions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       check_ins: {
         Row: {
           amount: number;

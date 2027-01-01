@@ -9,7 +9,7 @@ English: a GymRats-style reading club — groups, challenges, check-ins, a book 
 ## O que tem nesta versão
 
 - Conta por e-mail e senha, perfil com nome e foto
-- Clubes (mesmo livro ou livros livres; páginas ou minutos)
+- Clubes (mesmo livro ou livros livres; páginas, minutos ou andamento pela edição)
 - Desafios com ranking (dias, total lido, livros concluídos ou sequência)
 - Roleta de indicações (só a pessoa admin gira)
 - Ritmo e comentários com visibilidade definida por clube

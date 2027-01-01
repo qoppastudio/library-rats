@@ -203,6 +203,52 @@ export const groupStatsQuery = (challengeId: string) =>
     },
   });
 
+export const challengeEditionsQuery = (challengeId: string) =>
+  queryOptions({
+    queryKey: ["challenge", challengeId, "editions"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("challenge_editions")
+        .select("user_id, total_pages, edition")
+        .eq("challenge_id", challengeId);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const myChallengeEditionQuery = (challengeId: string, userId: string) =>
+  queryOptions({
+    queryKey: ["challenge", challengeId, "edition", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("challenge_editions")
+        .select("user_id, total_pages, edition")
+        .eq("challenge_id", challengeId)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const myLatestCheckInQuery = (challengeId: string, userId: string) =>
+  queryOptions({
+    queryKey: ["challenge", challengeId, "my-latest", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("check_ins")
+        .select("amount, read_on")
+        .eq("challenge_id", challengeId)
+        .eq("user_id", userId)
+        .order("read_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
 export const recentCheckInsQuery = (challengeId: string) =>
   queryOptions({
     queryKey: ["challenge", challengeId, "check-ins"],

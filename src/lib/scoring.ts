@@ -6,7 +6,7 @@ export interface MemberStats {
   userId: string;
   name: string;
   avatarPath: string | null;
-  /** Sum of pages or minutes, in the unit of the group. */
+  /** Sum of pages/minutes, or latest percent (0–100) when the group tracks progress. */
   totalAmount: number;
   /** Distinct days with a reading check-in, as YYYY-MM-DD. */
   readDays: string[];
@@ -29,6 +29,36 @@ function dayNumber(day: string): number {
 
 function sortedDayNumbers(days: string[]): number[] {
   return [...new Set(days.map(dayNumber))].sort((a, b) => a - b);
+}
+
+function fromDayNumber(n: number): string {
+  return new Date(n * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Projects the finish date from current percent, assuming the reader started at 0%
+ * on firstDay and reached `percent` on lastDay at a steady calendar pace.
+ */
+export function progressPercent(page: number, total: number): number {
+  if (total <= 0 || page <= 0) return 0;
+  return Math.min(100, Math.round((100 * page) / total));
+}
+
+export function progressFraction(page: number, total: number): string {
+  return `${page}/${total}`;
+}
+
+export function estimateFinishOn(
+  percent: number,
+  firstDay: string,
+  lastDay: string,
+): string | null {
+  if (percent >= 100) return lastDay;
+  if (percent <= 0) return null;
+  const span = dayNumber(lastDay) - dayNumber(firstDay) + 1;
+  if (span < 1) return null;
+  const extra = Math.ceil((100 - percent) / (percent / span));
+  return fromDayNumber(dayNumber(lastDay) + extra);
 }
 
 /** Longest run of consecutive days with reading. */

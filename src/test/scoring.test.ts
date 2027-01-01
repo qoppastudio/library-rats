@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   currentStreak,
+  estimateFinishOn,
   longestStreak,
+  progressPercent,
   rankMembers,
   scoreFor,
   type MemberStats,
@@ -69,6 +71,15 @@ describe("regras de pontuação do ranking", () => {
       ["Caio", 1],
       ["Ana", 3],
     ]);
+  });
+
+  it("andamento projeta a data da leitura final pelo ritmo no calendário", () => {
+    expect(estimateFinishOn(50, "2027-01-01", "2027-01-10")).toBe("2027-01-20");
+    expect(estimateFinishOn(100, "2027-01-01", "2027-01-08")).toBe("2027-01-08");
+    expect(estimateFinishOn(0, "2027-01-01", "2027-01-10")).toBeNull();
+    expect(estimateFinishOn(40, "2027-01-01", "2027-01-01")).toBe("2027-01-03");
+    expect(progressPercent(45, 320)).toBe(14);
+    expect(progressPercent(320, 320)).toBe(100);
   });
 
   it("sequência atual só vale se chegou até hoje ou ontem", () => {

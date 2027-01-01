@@ -51,12 +51,12 @@ Quem não quiser o CLI ainda pode colar os `.sql` de `supabase/migrations/` no S
 | Clubes           | `groups`, `group_members`, `group_invites`, `create_group()`, `join_group()`, `invite_to_group()`, `accept_group_invite()`, `peek_group_invite()`, `cancel_group_invite()`, `leave_group()`, `remove_group_member()`, `user_group_ids()`, `user_admin_group_ids()` |
 | Desafios         | `challenges`                                                                                                                                                                                                                                                       |
 | Leitura conjunta | `book_nominations`, `draw_book()` (roleta)                                                                                                                                                                                                                         |
-| Registros        | `check_ins`, `completed_books`                                                                                                                                                                                                                                     |
+| Registros        | `check_ins`, `completed_books`, `challenge_editions` (andamento por edição)                                                                                                                                                                                         |
 | Comentários      | `comments`                                                                                                                                                                                                                                                         |
 | Ranking          | `challenge_member_stats()`, `challenge_group_stats()`                                                                                                                                                                                                              |
 | Fotos            | bucket Storage `avatars` + policies em `storage.objects`                                                                                                                                                                                                           |
 
-Formatos de clube: `shared` ou `free`. Unidade: `pages` ou `minutes`. Pontuação: dias com leitura, total lido, livros concluídos ou sequência.
+Formatos de clube: `shared` ou `free`. Unidade: `pages`, `minutes` ou `progress` (página atual / total da edição da pessoa, em `challenge_editions`). Pontuação: dias com leitura, total lido, livros concluídos ou sequência.
 
 RLS está ligado nas tabelas de negócio. `GRANT` para `authenticated` e `service_role` vem no SQL. A `SUPABASE_SERVICE_ROLE_KEY` só no servidor.
 

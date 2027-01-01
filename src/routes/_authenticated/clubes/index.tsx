@@ -23,7 +23,7 @@ import { SwitchRow } from "@/components/SwitchRow";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { formatLabel, friendlyError, unitLabel } from "@/lib/labels";
+import { formatLabel, friendlyError, unitNoun } from "@/lib/labels";
 import { myGroupsQuery, profileQuery } from "@/lib/queries";
 import { pageMeta } from "@/lib/seo";
 
@@ -88,9 +88,7 @@ function GroupsPage() {
                   <h2 className="truncate text-xl font-semibold">{group.name}</h2>
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Badge variant="secondary">{formatLabel(group.format)}</Badge>
-                    <Badge variant="secondary" className="capitalize">
-                      {unitLabel(group.unit)}
-                    </Badge>
+                    <Badge variant="secondary">{unitNoun(group.unit)}</Badge>
                     {group.role === "admin" ? <Badge>Administrador</Badge> : null}
                   </div>
                 </div>
@@ -274,6 +272,12 @@ function CreateGroupDialog({ userId }: { userId: string }) {
                 value="minutes"
                 title="Minutos de leitura"
                 text="Cada registro informa quanto tempo."
+              />
+              <ChoiceRow
+                id="unit-progress"
+                value="progress"
+                title="Andamento do livro"
+                text="Cada pessoa informa as páginas da sua edição. O andamento é página atual / total."
               />
             </RadioGroup>
             <p className="text-sm text-muted-foreground">

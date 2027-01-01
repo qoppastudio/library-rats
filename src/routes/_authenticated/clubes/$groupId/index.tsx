@@ -34,7 +34,7 @@ import {
   friendlyError,
   ruleLabel,
   todayString,
-  unitLabel,
+  unitNoun,
 } from "@/lib/labels";
 import { inviteStatusLabel } from "@/lib/invite";
 import {
@@ -113,7 +113,7 @@ function GroupPage() {
           <p className="mt-1 text-primary-foreground/90">{group.description}</p>
         ) : null}
         <p className="mt-3 text-sm font-medium text-primary-foreground/90">
-          {formatLabel(group.format)} · registro em {unitLabel(group.unit)} · {members.length}{" "}
+          {formatLabel(group.format)} · registro em {unitNoun(group.unit)} · {members.length}{" "}
           {members.length === 1 ? "participante" : "participantes"}
         </p>
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md bg-primary-foreground/10 p-3">
@@ -317,7 +317,11 @@ function CreateChallengeDialog({ group }: { group: Group }) {
                   id={`rule-${r}`}
                   value={r}
                   title={ruleLabel(r, group.unit)}
-                  text={RULE_TEXT[r]}
+                  text={
+                    r === "total_amount" && group.unit === "progress"
+                      ? "Vence quem está mais à frente no livro."
+                      : RULE_TEXT[r]
+                  }
                 />
               ))}
             </RadioGroup>
@@ -662,7 +666,7 @@ function SettingsTab({ group }: { group: Group }) {
           text="Desligado, os comentários não aparecem no espaço coletivo."
         />
         <p className="text-sm text-muted-foreground">
-          Formato ({formatLabel(group.format).toLowerCase()}) e registro em {unitLabel(group.unit)}{" "}
+          Formato ({formatLabel(group.format).toLowerCase()}) e registro em {unitNoun(group.unit)}{" "}
           foram definidos na criação.
         </p>
         <Button type="submit" disabled={save.isPending}>

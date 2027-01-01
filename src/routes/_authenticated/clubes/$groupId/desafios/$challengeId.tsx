@@ -24,20 +24,28 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import {
   challengeStatus,
+  checkInAmountLabel,
+  checkInSummary,
+  finishEtaCopy,
+  formatAmount,
   formatDay,
   friendlyError,
+  progressLabel,
   ruleLabel,
   scoreLabel,
   todayString,
-  unitLabel,
+  unitNoun,
 } from "@/lib/labels";
 import {
+  challengeEditionsQuery,
   challengeQuery,
   groupQuery,
   groupStatsQuery,
   memberStatsQuery,
   membersQuery,
+  myChallengeEditionQuery,
   myCompletedBooksQuery,
+  myLatestCheckInQuery,
   nominationsQuery,
   recentCheckInsQuery,
   type Challenge,
@@ -441,6 +449,92 @@ interface CardProps {
   userId: string;
 }
 
+function EditionForm({
+  challengeId,
+  userId,
+  initial,
+  onSaved,
+}: {
+  challengeId: string;
+  userId: string;
+  initial?: { edition: string; total_pages: number } | null;
+  onSaved: () => void;
+}) {
+  const [edition, setEdition] = useState(initial?.edition ?? "");
+  const [pages, setPages] = useState(initial ? String(initial.total_pages) : "");
+  const save = useMutation({
+    mutationFn: async () => {
+      const total = Number(pages);
+      if (!edition.trim()) throw new Error("Informe a edição que você está lendo.");
+      if (!Number.isInteger(total) || total < 1 || total > 5000) {
+        throw new Error("Informe quantas páginas tem a sua edição (1 a 5000).");
+      }
+      const { error } = await supabase.from("challenge_editions").upsert(
+        {
+          challenge_id: challengeId,
+          user_id: userId,
+          edition: edition.trim(),
+          total_pages: total,
+        },
+        { onConflict: "challenge_id,user_id" },
+      );
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Edição salva.");
+      onSaved();
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+
+  return (
+    <form
+      className="grid gap-3 sm:grid-cols-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save.mutate();
+      }}
+    >
+      <div className="space-y-2 sm:col-span-2">
+        <p className="text-sm text-muted-foreground">
+          Cada edição tem um número de páginas diferente. Informe a sua para o andamento ser página
+          atual / total.
+        </p>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="ed-pages">Páginas nesta edição</Label>
+        <Input
+          id="ed-pages"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={5000}
+          step={1}
+          required
+          value={pages}
+          onChange={(e) => setPages(e.target.value)}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="ed-name">Edição</Label>
+        <Input
+          id="ed-name"
+          required
+          maxLength={200}
+          placeholder="Ex.: Companhia das Letras, 2019"
+          value={edition}
+          onChange={(e) => setEdition(e.target.value)}
+        />
+      </div>
+      <div className="sm:col-span-2">
+        <Button type="submit" disabled={save.isPending}>
+          {initial ? "Atualizar edição" : "Usar esta edição"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function CheckInCard({
   group,
   challenge,
@@ -454,10 +548,13 @@ function CheckInCard({
   const [bookTitle, setBookTitle] = useState("");
   const [note, setNote] = useState("");
   const [doneTitle, setDoneTitle] = useState("");
+  const [editingEdition, setEditingEdition] = useState(false);
   const queryClient = useQueryClient();
   const { data: myBooks } = useSuspenseQuery(myCompletedBooksQuery(challenge.id, userId));
+  const { data: myEdition } = useSuspenseQuery(myChallengeEditionQuery(challenge.id, userId));
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["challenge", challenge.id] });
   const shared = group.format === "shared";
+  const progress = group.unit === "progress";
 
   const checkIn = useMutation({
     mutationFn: async () => {
@@ -513,32 +610,81 @@ function CheckInCard({
     );
   }
 
+  const maxAmount = progress ? (myEdition?.total_pages ?? 0) : 5000;
+  const currentPage = Number(amount);
+  const liveProgress =
+    progress && myEdition && Number.isInteger(currentPage) && currentPage >= 1
+      ? progressLabel(Math.min(currentPage, myEdition.total_pages), myEdition.total_pages)
+      : null;
+
   function submit(event: FormEvent) {
     event.preventDefault();
     const n = Number(amount);
-    if (!Number.isInteger(n) || n < 1 || n > 5000)
-      return void toast.error("Informe um número entre 1 e 5000.");
+    if (!Number.isInteger(n) || n < 1 || n > maxAmount) {
+      return void toast.error(
+        progress
+          ? `Informe a página atual, de 1 a ${maxAmount}.`
+          : "Informe um número entre 1 e 5000.",
+      );
+    }
     checkIn.mutate();
+  }
+
+  if (progress && (!myEdition || editingEdition)) {
+    return (
+      <Section title="Sua edição" className="border-primary/30">
+        <EditionForm
+          challengeId={challenge.id}
+          userId={userId}
+          initial={myEdition}
+          onSaved={() => {
+            setEditingEdition(false);
+            void refresh();
+          }}
+        />
+      </Section>
+    );
   }
 
   return (
     <Section title="Registrar leitura" className="border-primary/30">
+      {progress && myEdition ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          {myEdition.edition} · {myEdition.total_pages} páginas
+          {status !== "ended" ? (
+            <>
+              {" "}
+              <button
+                type="button"
+                className="font-medium text-foreground underline-offset-4 hover:underline"
+                onClick={() => setEditingEdition(true)}
+              >
+                Trocar edição
+              </button>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="ci-amount" className="capitalize">
-            {unitLabel(group.unit)} {group.unit === "pages" ? "lidas" : "de leitura"}
-          </Label>
+          <Label htmlFor="ci-amount">{checkInAmountLabel(group.unit)}</Label>
           <Input
             id="ci-amount"
             type="number"
             inputMode="numeric"
             min={1}
-            max={5000}
+            max={maxAmount || undefined}
             step={1}
             required
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
+          {progress ? (
+            <p className="text-sm text-muted-foreground">
+              Página em que você está agora
+              {liveProgress ? ` · ${liveProgress}` : ""}. O ritmo estima a data da leitura final.
+            </p>
+          ) : null}
         </div>
         <div className="space-y-2">
           <Label htmlFor="ci-date">Dia da leitura</Label>
@@ -661,16 +807,34 @@ function Stat({ label, value }: { label: string; value: string | number }) {
 
 function MyPace({ group, challenge, userId }: CardProps) {
   const { data: stats } = useSuspenseQuery(memberStatsQuery(challenge.id));
+  const { data: myEdition } = useSuspenseQuery(myChallengeEditionQuery(challenge.id, userId));
+  const { data: latest } = useSuspenseQuery(myLatestCheckInQuery(challenge.id, userId));
   const me = stats.find((s) => s.userId === userId);
-  const days = me?.readDays ?? [];
+  const days = [...(me?.readDays ?? [])].sort();
+  const firstDay = days[0];
+  const lastDay = days.at(-1);
+  const progress = group.unit === "progress";
+  const page = latest?.amount ?? 0;
   return (
     <Section title="Meu ritmo">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label={`${unitLabel(group.unit)} no total`} value={me?.totalAmount ?? 0} />
+        <Stat
+          label={progress ? "andamento atual" : `${unitNoun(group.unit)} no total`}
+          value={formatAmount(
+            group.unit,
+            progress ? page : (me?.totalAmount ?? 0),
+            myEdition?.total_pages,
+          )}
+        />
         <Stat label="dias com leitura" value={new Set(days).size} />
         <Stat label="sequência atual" value={currentStreak(days, todayString())} />
         <Stat label="maior sequência" value={longestStreak(days)} />
       </div>
+      {progress ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {finishEtaCopy(me?.totalAmount ?? 0, firstDay, lastDay, challenge.ends_on)}
+        </p>
+      ) : null}
       <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground">
         <Flame className="size-4 text-highlight" aria-hidden="true" />
         {me?.booksFinished ?? 0}{" "}
@@ -685,7 +849,14 @@ function GroupProgress({ group, challenge }: Omit<CardProps, "userId">) {
   return (
     <Section title="Progresso do clube">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label={`${unitLabel(group.unit)} somadas pelo clube`} value={stats.totalAmount} />
+        <Stat
+          label={
+            group.unit === "progress"
+              ? "andamento médio do clube"
+              : `${unitNoun(group.unit)} somadas pelo clube`
+          }
+          value={formatAmount(group.unit, stats.totalAmount)}
+        />
         <Stat label="dias de leitura somados" value={stats.readingDays} />
         <Stat label="livros concluídos" value={stats.booksFinished} />
         <Stat label="pessoas já leram" value={`${stats.activeReaders}/${stats.memberCount}`} />
@@ -729,7 +900,14 @@ function Ranking({ group, challenge, userId }: CardProps) {
                   ) : null}
                 </span>
                 <span className="shrink-0 text-sm">
-                  <strong>{m.score}</strong> {scoreLabel(rule, group.unit, m.score)}
+                  {rule === "total_amount" && group.unit === "progress" ? (
+                    <strong className="tabular-nums">{m.score}%</strong>
+                  ) : (
+                    <>
+                      <strong className="tabular-nums">{m.score}</strong>{" "}
+                      {scoreLabel(rule, group.unit, m.score)}
+                    </>
+                  )}
                 </span>
               </div>
               <div className="mt-1 h-2 rounded-full bg-muted">
@@ -751,6 +929,8 @@ function Ranking({ group, challenge, userId }: CardProps) {
 
 function RecentCheckIns({ group, challenge, userId }: CardProps) {
   const { data: checkIns } = useSuspenseQuery(recentCheckInsQuery(challenge.id));
+  const { data: editions } = useSuspenseQuery(challengeEditionsQuery(challenge.id));
+  const pagesByUser = new Map(editions.map((e) => [e.user_id, e.total_pages]));
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -777,8 +957,8 @@ function RecentCheckIns({ group, challenge, userId }: CardProps) {
                 <UserAvatar name={name} path={c.profiles?.avatar_url} />
                 <div className="min-w-0">
                   <p className="truncate">
-                    <span className="font-semibold">{name}</span> leu {c.amount}{" "}
-                    {unitLabel(group.unit, c.amount)}
+                    <span className="font-semibold">{name}</span>{" "}
+                    {checkInSummary(group.unit, c.amount, pagesByUser.get(c.user_id))}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">
                     {formatDay(c.read_on)}
