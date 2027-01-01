@@ -94,7 +94,10 @@ function GroupsPage() {
                     {group.role === "admin" ? <Badge>Administrador</Badge> : null}
                   </div>
                 </div>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronRight
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </Link>
             </li>
           ))}
@@ -140,7 +143,9 @@ function JoinGroupDialog({ userId }: { userId: string }) {
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Entrar em um clube</DialogTitle>
-            <DialogDescription>Digite o código de convite que o clube compartilhou.</DialogDescription>
+            <DialogDescription>
+              Digite o código de convite que o clube compartilhou.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="invite-code">Código de convite</Label>
@@ -218,7 +223,13 @@ function CreateGroupDialog({ userId }: { userId: string }) {
 
           <div className="space-y-2">
             <Label htmlFor="group-name">Nome do clube</Label>
-            <Input id="group-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="group-name"
+              required
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="group-description">Descrição (opcional)</Label>
@@ -234,16 +245,36 @@ function CreateGroupDialog({ userId }: { userId: string }) {
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Formato</legend>
             <RadioGroup value={format} onValueChange={setFormat} className="gap-2">
-              <ChoiceRow id="format-shared" value="shared" title="Leitura conjunta" text="Todos leem o mesmo livro." />
-              <ChoiceRow id="format-free" value="free" title="Livros livres" text="Cada pessoa escolhe a própria leitura." />
+              <ChoiceRow
+                id="format-shared"
+                value="shared"
+                title="Leitura conjunta"
+                text="Todos leem o mesmo livro."
+              />
+              <ChoiceRow
+                id="format-free"
+                value="free"
+                title="Livros livres"
+                text="Cada pessoa escolhe a própria leitura."
+              />
             </RadioGroup>
           </fieldset>
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Como a leitura é registrada</legend>
             <RadioGroup value={unit} onValueChange={setUnit} className="gap-2">
-              <ChoiceRow id="unit-pages" value="pages" title="Páginas lidas" text="Cada registro informa quantas páginas." />
-              <ChoiceRow id="unit-minutes" value="minutes" title="Minutos de leitura" text="Cada registro informa quanto tempo." />
+              <ChoiceRow
+                id="unit-pages"
+                value="pages"
+                title="Páginas lidas"
+                text="Cada registro informa quantas páginas."
+              />
+              <ChoiceRow
+                id="unit-minutes"
+                value="minutes"
+                title="Minutos de leitura"
+                text="Cada registro informa quanto tempo."
+              />
             </RadioGroup>
             <p className="text-sm text-muted-foreground">
               Formato e forma de registro não podem ser alterados depois.

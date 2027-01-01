@@ -150,7 +150,12 @@ function AuthPage() {
                 />
               </div>
               {mode === "criar" ? (
-                <PasswordField id="password" label="Senha" value={password} onChange={setPassword} />
+                <PasswordField
+                  id="password"
+                  label="Senha"
+                  value={password}
+                  onChange={setPassword}
+                />
               ) : null}
               {mode === "entrar" ? (
                 <div className="space-y-2">
@@ -176,7 +181,10 @@ function AuthPage() {
               ) : null}
 
               {error ? (
-                <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
                   {error}
                 </p>
               ) : null}
@@ -190,7 +198,10 @@ function AuthPage() {
               {mode === "criar" ? (
                 <>
                   Já tem conta?{" "}
-                  <Link to="/auth" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  <Link
+                    to="/auth"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                  >
                     Entrar
                   </Link>
                 </>
@@ -206,7 +217,10 @@ function AuthPage() {
                   </Link>
                 </>
               ) : (
-                <Link to="/auth" className="font-semibold text-primary underline-offset-4 hover:underline">
+                <Link
+                  to="/auth"
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
                   Voltar para entrar
                 </Link>
               )}

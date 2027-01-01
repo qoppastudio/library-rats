@@ -23,7 +23,9 @@ const MAX_BYTES = 5 * 1024 * 1024;
 
 export const Route = createFileRoute("/_authenticated/perfil")({
   head: () => ({
-    meta: pageMeta("Meu perfil — Library Rats", "Seu nome e sua foto no Library Rats.", { private: true }),
+    meta: pageMeta("Meu perfil — Library Rats", "Seu nome e sua foto no Library Rats.", {
+      private: true,
+    }),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(profileQuery(context.user.id)),
   errorComponent: RouteError,
@@ -61,7 +63,9 @@ function ProfilePage() {
       if (!ext) throw { code: "P0001", message: "Envie uma foto em JPG, PNG ou WebP." };
       if (file.size > MAX_BYTES) throw { code: "P0001", message: "A foto precisa ter até 5 MB." };
       const path = `${user.id}/${Date.now()}.${ext}`;
-      const upload = await supabase.storage.from("avatars").upload(path, file, { contentType: file.type });
+      const upload = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { contentType: file.type });
       if (upload.error) throw upload.error;
       const { error } = await supabase
         .from("profiles")
@@ -90,7 +94,11 @@ function ProfilePage() {
       <section className="rounded-lg border bg-card p-5">
         <h2 className="text-xl font-semibold">Foto</h2>
         <div className="mt-4 flex items-center gap-4">
-          <UserAvatar name={profile?.name || user.email} path={profile?.avatar_url} className="size-20" />
+          <UserAvatar
+            name={profile?.name || user.email}
+            path={profile?.avatar_url}
+            className="size-20"
+          />
           <div className="min-w-0">
             <input
               ref={fileInput}
@@ -110,7 +118,11 @@ function ProfilePage() {
               onClick={() => fileInput.current?.click()}
             >
               <Camera aria-hidden="true" />
-              {uploadPhoto.isPending ? "Enviando…" : profile?.avatar_url ? "Trocar foto" : "Adicionar foto"}
+              {uploadPhoto.isPending
+                ? "Enviando…"
+                : profile?.avatar_url
+                  ? "Trocar foto"
+                  : "Adicionar foto"}
             </Button>
             <p className="mt-2 text-sm text-muted-foreground">JPG, PNG ou WebP, até 5 MB.</p>
           </div>
