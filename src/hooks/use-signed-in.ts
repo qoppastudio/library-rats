@@ -10,8 +10,12 @@ export function useSignedIn(): boolean | undefined {
     void supabase.auth.getSession().then(({ data }) => {
       if (active) setSignedIn(Boolean(data.session));
     });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setSignedIn(Boolean(session));
+    });
     return () => {
       active = false;
+      data.subscription.unsubscribe();
     };
   }, []);
   return signedIn;

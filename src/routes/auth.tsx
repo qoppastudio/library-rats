@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { supabase } from "@/integrations/supabase/client";
-import { isUuid } from "@/lib/queries";
+import { isUuid, peekInviteQuery } from "@/lib/queries";
 import { authErrorMessage, passwordProblems } from "@/lib/password";
 import { pageMeta } from "@/lib/seo";
 
@@ -50,9 +50,15 @@ const TITLES: Record<Mode, { title: string; text: string; submit: string }> = {
   },
 };
 
+const INVITE_SIGNUP = {
+  title: "Crie sua conta",
+  text: "Nome e senha. Use o e-mail do convite para entrar no clube.",
+  submit: "Criar conta e continuar",
+};
+
 function AuthPage() {
   const search = Route.useSearch();
-  const mode: Mode = search.modo ?? "entrar";
+  const mode: Mode = search.modo ?? (search.convite ? "criar" : "entrar");
   const navigate = useNavigate();
   const signedIn = useSignedIn();
 
@@ -76,6 +82,20 @@ function AuthPage() {
     setError(null);
     setSent(null);
   }, [mode]);
+
+  useEffect(() => {
+    if (!search.convite) return;
+    let active = true;
+    void peekInviteQuery(search.convite)
+      .queryFn()
+      .then((row) => {
+        if (active && row?.email) setEmail(row.email);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [search.convite]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -130,7 +150,7 @@ function AuthPage() {
     }
   }
 
-  const copy = TITLES[mode];
+  const copy = search.convite && mode === "criar" ? INVITE_SIGNUP : TITLES[mode];
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-5 py-10">
@@ -180,6 +200,7 @@ function AuthPage() {
                   type="email"
                   autoComplete="email"
                   required
+                  readOnly={Boolean(search.convite && email)}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />

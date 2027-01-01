@@ -58,8 +58,10 @@ export function challengeStatus(startsOn: string, endsOn: string, today: string)
 
 /** Readable message for a failed save. Database rules answer in Portuguese with code P0001. */
 export function friendlyError(error: unknown): string {
-  const e = error as { message?: string; code?: string } | null;
-  if (e?.code === "P0001" && e.message) return e.message;
+  const e = error as { message?: string; code?: string; details?: string } | null;
+  const message = e?.message || e?.details || "";
+  if (e?.code === "P0001" && message) return message;
+  if (/convite|e-mail|Entre na sua conta|já participa/i.test(message)) return message;
   if (e?.code === "23505") return "Isso já foi registrado.";
   if (e?.code === "42501") return "Você não tem permissão para fazer isso.";
   return "Algo deu errado. Tente de novo.";

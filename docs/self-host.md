@@ -4,9 +4,9 @@ O Library Rats é um app Node (TanStack Start) + um backend Postgres/Auth/Storag
 
 ## 1. Backend
 
-1. Crie um projeto (hosted ou `npx supabase start`).
-2. Siga [`docs/database.md`](database.md): Auth, SQL na ordem, Storage.
-3. Copie `.env.example` para `.env` e preencha URL e chaves.
+1. Local: `npx supabase start` (Docker). Hosted: projeto no Supabase e `npx supabase db push --remote`.
+2. Siga [`docs/database.md`](database.md).
+3. Copie `.env.example` para `.env` e preencha URL e chaves do `start` ou do dashboard.
 
 ## 2. App local
 

@@ -1,4 +1,4 @@
-import { inviteAcceptUrl } from "./invite";
+import { inviteSignupUrl } from "./invite";
 
 export function escapeHtml(value: string): string {
   return value
@@ -16,7 +16,7 @@ export function inviteEmailCopy(
   const text = [
     `Você foi convidada a entrar no clube "${groupName}" no Library Rats.`,
     "",
-    "Abra este link com o mesmo e-mail que recebeu o convite:",
+    "Crie sua conta com este mesmo e-mail (nome e senha) para aceitar o convite:",
     acceptUrl,
     "",
     "O convite vale 14 dias. Se você não esperava esta mensagem, ignore.",
@@ -30,11 +30,11 @@ export function inviteEmailCopy(
       <p style="margin:0 0 0.25rem;font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;color:#78716c;">Library Rats</p>
       <h1 style="margin:0 0 0.75rem;font-size:1.6rem;line-height:1.25;">${safeName}</h1>
       <p style="margin:0 0 1.25rem;font-size:1.05rem;line-height:1.5;">
-        Te chamaram para ler junto. Entre com este mesmo e-mail e aceite o convite.
+        Te chamaram para ler junto. Crie sua conta com este mesmo e-mail para aceitar.
       </p>
       <p style="margin:0 0 1.5rem;">
         <a href="${safeUrl}" style="display:inline-block;background:#1c1917;color:#fffaf3;text-decoration:none;padding:0.75rem 1.1rem;border-radius:10px;font-family:system-ui,sans-serif;font-size:0.95rem;">
-          Aceitar convite
+          Criar conta e aceitar
         </a>
       </p>
       <p style="margin:0;font-size:0.85rem;color:#78716c;font-family:system-ui,sans-serif;">
@@ -47,6 +47,6 @@ export function inviteEmailCopy(
 }
 
 export function inviteEmailPayload(groupName: string, origin: string, token: string) {
-  const acceptUrl = inviteAcceptUrl(origin, token);
+  const acceptUrl = inviteSignupUrl(origin, token);
   return { acceptUrl, ...inviteEmailCopy(groupName, acceptUrl) };
 }

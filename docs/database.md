@@ -1,87 +1,90 @@
 # Banco de dados
 
-O Library Rats espera Postgres com Auth (tabela `auth.users`) e Storage (schema `storage`). Qualquer hospedagem que ofereça isso serve. **Sugestão:** [Supabase](https://supabase.com) hosted ou `npx supabase start` na máquina.
+O schema vive em [`supabase/migrations/`](../supabase/migrations/). O Library Rats espera Postgres com Auth (`auth.users`) e Storage. **Sugestão:** CLI local (`npx supabase start`) ou [Supabase](https://supabase.com) hosted; o app Node no [Railway](https://railway.app).
 
-As regras de negócio que o cliente não pode furar (membro, visibilidade, roleta, datas) estão em RLS, triggers e funções `SECURITY DEFINER` nestes arquivos, nesta ordem:
+## 1. Local (recomendado para contribuir)
 
-1. [`drizzle/migrations/0000_library_rats_initial_schema.sql`](../drizzle/migrations/0000_library_rats_initial_schema.sql)
-2. [`drizzle/migrations/0001_avatars_fellow_members_read.sql`](../drizzle/migrations/0001_avatars_fellow_members_read.sql)
-3. [`drizzle/migrations/0002_group_email_invites.sql`](../drizzle/migrations/0002_group_email_invites.sql)
-
-Não pule a ordem. A 0001 troca a policy de leitura de avatars da 0000. A 0002 cria convites por e-mail.
-
-## 1. Auth
-
-Ative cadastro por **e-mail e senha** e recuperação de senha.
-
-- URL de redirect após recovery: `http://localhost:3000/reset-password` (dev) e a URL pública de produção.
-- URL de redirect dos convites: `http://localhost:3000/convite/<token>` (dev) e a URL pública `/convite/*`.
-- O trigger `on_auth_user_created` chama `handle_new_user()` e cria a linha em `public.profiles` (nome vindo de `raw_user_meta_data.name`, até 80 caracteres).
-
-## 2. Aplicar o SQL
-
-Escolha um caminho:
-
-**SQL Editor / `psql`**
+Docker (ou runtime compatível) ligado. Na raiz do repo:
 
 ```sh
-psql "$DATABASE_URL" -f drizzle/migrations/0000_library_rats_initial_schema.sql
-psql "$DATABASE_URL" -f drizzle/migrations/0001_avatars_fellow_members_read.sql
-psql "$DATABASE_URL" -f drizzle/migrations/0002_group_email_invites.sql
+npx supabase start
 ```
 
-**CLI Supabase** (projeto linkado ou local):
+O CLI aplica as migrações na ordem. Depois copie URL e chaves do output para o `.env` (veja [`.env.example`](../.env.example)):
+
+- API: `http://127.0.0.1:54321`
+- Postgres: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
+
+Auth local já libera cadastro por e-mail e senha. Redirects de recovery e convite apontam para `http://127.0.0.1:3000`.
 
 ```sh
-npx supabase db query --file drizzle/migrations/0000_library_rats_initial_schema.sql
-npx supabase db query --file drizzle/migrations/0001_avatars_fellow_members_read.sql
-npx supabase db query --file drizzle/migrations/0002_group_email_invites.sql
+npx supabase stop          # para o stack (os dados ficam)
+npx supabase db reset      # recria o banco a partir das migrações
 ```
 
-**drizzle-kit** (precisa de `DATABASE_URL` no `.env`; o schema TypeScript em `drizzle/schema.ts` está vazio de propósito — a fonte da verdade é o SQL):
+Tipos TypeScript a partir do banco local:
 
 ```sh
-npx drizzle-kit migrate
+npx supabase gen types typescript --local > src/integrations/supabase/types.ts
 ```
 
-## 3. O que o schema cobre
+## 2. Hosted (produção ou instância própria)
 
-| Área | Objetos |
-| --- | --- |
-| Perfil | `profiles` |
-| Clubes | `groups`, `group_members`, `group_invites`, `create_group()`, `join_group()`, `invite_to_group()`, `accept_group_invite()`, `peek_group_invite()`, `cancel_group_invite()`, `user_group_ids()`, `user_admin_group_ids()` |
-| Desafios | `challenges` |
-| Leitura conjunta | `book_nominations`, `draw_book()` (roleta) |
-| Registros | `check_ins`, `completed_books` |
-| Comentários | `comments` |
-| Ranking | `challenge_member_stats()`, `challenge_group_stats()` |
-| Fotos | bucket Storage `avatars` + policies em `storage.objects` |
+1. Crie o projeto no Supabase (ou Postgres compatível com Auth + Storage).
+2. `npx supabase login` e `npx supabase link --project-ref <ref>`.
+3. `npx supabase db push --remote` (aplica só o que ainda não entrou).
 
-Formatos de clube: `shared` (mesmo livro) ou `free`. Unidade de progresso: `pages` ou `minutes`. Pontuação de desafio: dias com leitura, total lido, livros concluídos ou sequência.
+Quem não quiser o CLI ainda pode colar os `.sql` de `supabase/migrations/` no SQL Editor, **na ordem dos timestamps**.
 
-RLS está ligado em todas as tabelas de negócio. `GRANT` para `authenticated` e `service_role` já vem no SQL. A `SUPABASE_SERVICE_ROLE_KEY` só deve existir no servidor; o app no browser usa a publishable key e respeita RLS.
+## 3. Auth
 
-## 4. Storage (`avatars`)
+- Cadastro por **e-mail e senha** e recuperação de senha.
+- Redirect de recovery: `/reset-password`.
+- Redirect de convite: `/convite/<token>` (e `/auth?modo=criar&convite=`).
+- O trigger `on_auth_user_created` chama `handle_new_user()` e cria `public.profiles` (nome em `raw_user_meta_data.name`, até 80 caracteres).
 
-A migração 0000 cria o bucket `avatars` (privado) se ainda não existir, e policies para a pessoa gerenciar arquivos na pasta `{user_id}/`. A 0001 permite que membros do mesmo clube leiam o avatar uns dos outros.
+## 4. O que o schema cobre
 
-Se o SQL do bucket falhar (projeto sem schema `storage`), crie o bucket `avatars` na UI do seu provedor, **não público**, e rode de novo as policies.
+| Área             | Objetos                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Perfil           | `profiles`                                                                                                                                                                                                                                                         |
+| Clubes           | `groups`, `group_members`, `group_invites`, `create_group()`, `join_group()`, `invite_to_group()`, `accept_group_invite()`, `peek_group_invite()`, `cancel_group_invite()`, `leave_group()`, `remove_group_member()`, `user_group_ids()`, `user_admin_group_ids()` |
+| Desafios         | `challenges`                                                                                                                                                                                                                                                       |
+| Leitura conjunta | `book_nominations`, `draw_book()` (roleta)                                                                                                                                                                                                                         |
+| Registros        | `check_ins`, `completed_books`                                                                                                                                                                                                                                     |
+| Comentários      | `comments`                                                                                                                                                                                                                                                         |
+| Ranking          | `challenge_member_stats()`, `challenge_group_stats()`                                                                                                                                                                                                              |
+| Fotos            | bucket Storage `avatars` + policies em `storage.objects`                                                                                                                                                                                                           |
 
-## 5. Variáveis
+Formatos de clube: `shared` ou `free`. Unidade: `pages` ou `minutes`. Pontuação: dias com leitura, total lido, livros concluídos ou sequência.
+
+RLS está ligado nas tabelas de negócio. `GRANT` para `authenticated` e `service_role` vem no SQL. A `SUPABASE_SERVICE_ROLE_KEY` só no servidor.
+
+## 5. Schema novo
+
+Fluxo **imperativo** (SQL na mão). Sem pasta `supabase/schemas/`.
+
+```sh
+npx supabase migration new nome_descritivo
+```
+
+Edite o arquivo gerado. Confira com `npx supabase db reset`. Não altere migrações já aplicadas em produção: abra outra.
+
+## 6. Variáveis
 
 Veja [`.env.example`](../.env.example).
 
-| Variável | Onde | Observação |
-| --- | --- | --- |
-| `VITE_SUPABASE_URL` | Cliente + build | URL pública da API |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Cliente + build | Chave publishable / anon |
-| `SUPABASE_URL` | Servidor | Pode ser a mesma URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Servidor | Mesma publishable |
-| `SUPABASE_SERVICE_ROLE_KEY` | Só servidor | Nunca no git nem no bundle do browser |
-| `DATABASE_URL` | Migrações | Connection string Postgres |
-| `CRON_SECRET` | Servidor, opcional | Bearer das rotas de cron |
-| `RESEND_API_KEY` | Só servidor | Envio de convite. Sem ela, o link continua copiável |
-| `RESEND_FROM` | Só servidor | Remetente no domínio verificado no Resend |
-| `APP_URL` | Servidor | Origem dos links no e-mail (produção) |
+| Variável                        | Onde               | Observação                                          |
+| ------------------------------- | ------------------ | --------------------------------------------------- |
+| `VITE_SUPABASE_URL`             | Cliente + build    | URL pública da API                                  |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Cliente + build    | Chave publishable / anon                            |
+| `SUPABASE_URL`                  | Servidor           | Pode ser a mesma URL                                |
+| `SUPABASE_PUBLISHABLE_KEY`      | Servidor           | Mesma publishable                                   |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Só servidor        | Nunca no git nem no bundle do browser               |
+| `DATABASE_URL`                  | Opcional           | Connection string Postgres                          |
+| `CRON_SECRET`                   | Servidor, opcional | Bearer das rotas de cron                            |
+| `RESEND_API_KEY`                | Só servidor        | Envio de convite. Sem ela, o link continua copiável |
+| `RESEND_FROM`                   | Só servidor        | Remetente no domínio verificado no Resend           |
+| `APP_URL`                       | Servidor           | Origem dos links no e-mail (produção)               |
 
 `VITE_*` entra no JavaScript do cliente no build. Não coloque service role nela.

@@ -1,3 +1,0 @@
-# Preencha com o id do seu projeto (CLI local ou hosted).
-# Exemplo: npx supabase init && npx supabase start
-project_id = "library-rats"

@@ -28,7 +28,7 @@ npm i
 ```
 
 1. Preencha `.env` (veja [`.env.example`](.env.example)).
-2. Aplique o banco: [`docs/database.md`](docs/database.md).
+2. Suba o banco: `npx supabase start` (Docker). Detalhes em [`docs/database.md`](docs/database.md).
 3. `npm run dev`
 4. `npm test`
 

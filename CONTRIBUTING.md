@@ -16,7 +16,7 @@ Obrigado por ajudar o Library Rats. Issues e PRs em português ou inglês.
 - Acesso a dados pelo cliente sob RLS (`src/lib/queries.ts`). Não desligue policy no banco “para facilitar a tela”.
 - `npm test` e `npm run lint` verdes.
 
-`src/routeTree.gen.ts` é gerado. `drizzle/schema.ts` está vazio de propósito: altere o SQL em `drizzle/migrations/`.
+`src/routeTree.gen.ts` é gerado. Schema do banco: `npx supabase migration new …` e SQL em `supabase/migrations/`. Depois `npx supabase db reset` e, se a API mudou, `npx supabase gen types typescript --local > src/integrations/supabase/types.ts`.
 
 ## Código de conduta
 

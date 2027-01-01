@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Copy, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -36,9 +36,11 @@ import {
   todayString,
   unitLabel,
 } from "@/lib/labels";
+import { inviteStatusLabel } from "@/lib/invite";
 import {
   challengesQuery,
   commentsQuery,
+  groupInvitesQuery,
   groupQuery,
   membersQuery,
   type Group,
@@ -440,27 +442,43 @@ function MembersTab({
   isAdmin: boolean;
 }) {
   const { data: members } = useSuspenseQuery(membersQuery(group.id));
+  const { data: invites = [] } = useQuery({ ...groupInvitesQuery(group.id), enabled: isAdmin });
+  const pending = invites.filter(
+    (invite) => invite.status === "pending" && invite.expires_at > new Date().toISOString(),
+  );
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
+  const adminCount = members.filter((m) => m.role === "admin").length;
+  const me = members.find((m) => m.user_id === userId);
+  const canLeave = Boolean(me && (me.role !== "admin" || adminCount > 1));
+
+  const leave = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("leave_group", { _group_id: group.id });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      toast.success("Você saiu do clube. Sua conta continua.");
+      await queryClient.invalidateQueries({ queryKey: ["groups", "mine", userId] });
+      queryClient.removeQueries({ queryKey: ["group", group.id] });
+      await navigate({ to: "/clubes", replace: true });
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+
   const remove = useMutation({
     mutationFn: async (memberId: string) => {
-      const { error } = await supabase
-        .from("group_members")
-        .delete()
-        .eq("group_id", group.id)
-        .eq("user_id", memberId);
+      const { error } = await supabase.rpc("remove_group_member", {
+        _group_id: group.id,
+        _user_id: memberId,
+      });
       if (error) throw error;
       return memberId;
     },
-    onSuccess: async (memberId) => {
-      if (memberId === userId) {
-        await queryClient.invalidateQueries({ queryKey: ["groups", "mine", userId] });
-        queryClient.removeQueries({ queryKey: ["group", group.id] });
-        await navigate({ to: "/clubes", replace: true });
-      } else {
-        await queryClient.invalidateQueries({ queryKey: ["group", group.id, "members"] });
-      }
+    onSuccess: async () => {
+      toast.success("Removida do clube. A conta dela continua.");
+      await queryClient.invalidateQueries({ queryKey: ["group", group.id, "members"] });
     },
     onError: (e) => toast.error(friendlyError(e)),
   });
@@ -469,15 +487,36 @@ function MembersTab({
     <div className="space-y-3">
       {isAdmin ? (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">Quem já está lendo neste clube.</p>
+          <p className="text-sm text-muted-foreground">
+            Quem está no clube e quem ainda não aceitou. Remover alguém não apaga a conta.
+          </p>
           <Button asChild size="sm">
             <Link to="/clubes/$groupId/convidar" params={{ groupId: group.id }}>
               Convidar
             </Link>
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Você pode sair quando quiser. Sua conta continua.
+        </p>
+      )}
       <ul className="space-y-2">
+        {isAdmin
+          ? pending.map((invite) => (
+              <li
+                key={invite.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border border-dashed bg-card p-3"
+              >
+                <UserAvatar name={invite.email} path={null} />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{invite.email}</p>
+                  <p className="text-sm text-muted-foreground">{inviteStatusLabel("pending")}</p>
+                </div>
+                <Badge variant="secondary">Pendente</Badge>
+              </li>
+            ))
+          : null}
         {members.map((m) => {
           const name = m.profiles?.name || "Leitor";
           return (
@@ -497,7 +536,7 @@ function MembersTab({
                   <p className="text-sm text-muted-foreground">Administrador</p>
                 ) : null}
               </div>
-              {m.role !== "admin" && m.user_id === userId ? (
+              {m.user_id === userId && canLeave ? (
                 <ConfirmButton
                   trigger={
                     <Button variant="outline" size="sm">
@@ -505,9 +544,9 @@ function MembersTab({
                     </Button>
                   }
                   title="Sair do clube?"
-                  description="Você deixa de ver os desafios e o ranking deste clube."
+                  description="Você deixa de ver os desafios e o ranking deste clube. Sua conta continua."
                   confirmLabel="Sair"
-                  onConfirm={() => remove.mutate(m.user_id)}
+                  onConfirm={() => leave.mutate()}
                 />
               ) : m.role !== "admin" && isAdmin ? (
                 <ConfirmButton
@@ -517,7 +556,7 @@ function MembersTab({
                     </Button>
                   }
                   title={`Remover ${name}?`}
-                  description="A pessoa perde o acesso ao clube. Ela pode voltar com o código de convite."
+                  description="A pessoa some deste clube. O login dela continua; ela pode voltar se for convidada de novo."
                   confirmLabel="Remover"
                   onConfirm={() => remove.mutate(m.user_id)}
                 />
@@ -526,6 +565,12 @@ function MembersTab({
           );
         })}
       </ul>
+      {me?.role === "admin" && !canLeave ? (
+        <p className="text-sm text-muted-foreground">
+          Você é a única pessoa que administra. Para sair, passe a administração a outra pessoa ou
+          apague o clube em Ajustes.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import {
   MAX_INVITES_PER_SEND,
-  inviteAcceptUrl,
+  inviteSignupUrl,
   inviteStatusLabel,
   parseInviteEmails,
 } from "@/lib/invite";
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/clubes/$groupId/convidar")
 });
 
 async function deliverInvite(token: string) {
-  const url = inviteAcceptUrl(window.location.origin, token);
+  const url = inviteSignupUrl(window.location.origin, token);
   const { emailed } = await sendInviteEmail({ data: { token, origin: window.location.origin } });
   return { url, emailed };
 }
@@ -141,7 +141,7 @@ function InvitePage() {
 
   async function copyLink(token: string) {
     try {
-      await navigator.clipboard.writeText(inviteAcceptUrl(window.location.origin, token));
+      await navigator.clipboard.writeText(inviteSignupUrl(window.location.origin, token));
       toast.success("Link copiado.");
     } catch {
       toast.error("Não foi possível copiar o link.");
@@ -167,8 +167,7 @@ function InvitePage() {
         <p className="text-sm font-medium text-muted-foreground">{group.name}</p>
         <h1 className="font-display text-3xl font-semibold text-balance">Chamar pelo e-mail</h1>
         <p className="mt-2 max-w-prose text-muted-foreground">
-          A pessoa recebe um link, entra com esse mesmo e-mail e aceita. Sem código, sem sala de
-          espera.
+          A pessoa recebe um e-mail, cria a conta com esse endereço (nome e senha) e entra no clube.
         </p>
       </header>
 
@@ -228,7 +227,7 @@ function InvitePage() {
                       size="sm"
                       onClick={() => void copyLink(invite.token)}
                     >
-                      <Copy aria-hidden="true" /> Copiar link
+                      <Copy aria-hidden="true" /> Copiar cadastro
                     </Button>
                     <Button
                       type="button"

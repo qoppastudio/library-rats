@@ -458,6 +458,7 @@ export type Database = {
         }[];
       };
       join_group: { Args: { _code: string }; Returns: string };
+      leave_group: { Args: { _group_id: string }; Returns: undefined };
       peek_group_invite: {
         Args: { _token: string };
         Returns: {
@@ -466,6 +467,10 @@ export type Database = {
           group_name: string;
           status: string;
         }[];
+      };
+      remove_group_member: {
+        Args: { _group_id: string; _user_id: string };
+        Returns: undefined;
       };
       user_admin_group_ids: {
         Args: Record<PropertyKey, never>;

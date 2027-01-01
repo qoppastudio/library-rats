@@ -27,6 +27,12 @@ export function inviteAcceptUrl(origin: string, token: string): string {
   return `${origin.replace(/\/+$/, "")}/convite/${token}`;
 }
 
+/** Link do e-mail: a pessoa cria a conta (nome e senha) antes de entrar no clube. */
+export function inviteSignupUrl(origin: string, token: string): string {
+  const base = origin.replace(/\/+$/, "");
+  return `${base}/auth?modo=criar&convite=${token}`;
+}
+
 export function inviteStatusLabel(status: string): string {
   switch (status) {
     case "pending":

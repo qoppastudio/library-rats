@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ function AcceptInvitePage() {
   const { token } = Route.useParams();
   const navigate = useNavigate();
   const signedIn = useSignedIn();
+  const [cadastroOk, setCadastroOk] = useState(false);
+  const [cadastroChecked, setCadastroChecked] = useState(false);
   const valid = isUuid(token);
   const [peek, setPeek] = useState<Awaited<ReturnType<typeof loadPeek>>>(undefined);
   const [peekError, setPeekError] = useState(false);
@@ -42,16 +44,67 @@ function AcceptInvitePage() {
     };
   }, [token, valid]);
 
+  useEffect(() => {
+    if (!signedIn) {
+      setCadastroOk(false);
+      setCadastroChecked(true);
+      return;
+    }
+    let active = true;
+    setCadastroChecked(false);
+    void supabase.auth.getUser().then(async ({ data }) => {
+      const user = data.user;
+      const meta =
+        typeof user?.user_metadata?.name === "string" ? user.user_metadata.name.trim() : "";
+      if (!user?.id) {
+        if (active) {
+          setCadastroOk(false);
+          setCadastroChecked(true);
+        }
+        return;
+      }
+      if (meta) {
+        if (active) {
+          setCadastroOk(true);
+          setCadastroChecked(true);
+        }
+        return;
+      }
+      const { data: row } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (active) {
+        setCadastroOk(Boolean(row?.name?.trim()));
+        setCadastroChecked(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [signedIn]);
+
   const accept = useMutation({
     mutationFn: async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) throw new Error("Entre na sua conta para aceitar o convite.");
       const { data, error } = await supabase.rpc("accept_group_invite", { _token: token });
       if (error) throw error;
+      if (!data) throw new Error("Não foi possível entrar no clube. Tente de novo.");
       return data;
     },
     onSuccess: async (groupId) => {
       await navigate({ to: "/clubes/$groupId", params: { groupId }, replace: true });
     },
   });
+  const autoAccept = useRef(false);
+
+  useEffect(() => {
+    if (!signedIn || !cadastroOk || peek?.status !== "pending" || autoAccept.current) return;
+    autoAccept.current = true;
+    accept.mutate();
+  }, [signedIn, cadastroOk, peek?.status]);
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-5 py-10">
@@ -105,8 +158,40 @@ function AcceptInvitePage() {
               </Button>
             )}
           </InviteMessage>
-        ) : signedIn === undefined ? (
-          <p className="text-muted-foreground">Verificando sua sessão…</p>
+        ) : signedIn === undefined ||
+          !cadastroChecked ||
+          (signedIn && cadastroOk && accept.isPending && !accept.error) ? (
+          <p className="text-muted-foreground">
+            {signedIn && cadastroOk ? "Entrando no clube…" : "Verificando sua sessão…"}
+          </p>
+        ) : signedIn && !cadastroOk ? (
+          <>
+            <h1 className="font-display text-3xl font-semibold text-balance">{peek.group_name}</h1>
+            <p className="mt-2 text-muted-foreground">
+              Finalize o cadastro na sua conta (nome no perfil) para entrar no clube. O convite é
+              para <span className="text-foreground">{peek.email}</span>.
+            </p>
+            <Button asChild className="mt-6 w-full" size="lg">
+              <Link to="/perfil">Completar cadastro</Link>
+            </Button>
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              <button
+                type="button"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+                onClick={() =>
+                  void supabase.auth.signOut().then(() =>
+                    navigate({
+                      to: "/auth",
+                      search: { modo: "criar", convite: token },
+                      replace: true,
+                    }),
+                  )
+                }
+              >
+                Sair e criar conta com este e-mail
+              </button>
+            </p>
+          </>
         ) : signedIn ? (
           <>
             <h1 className="font-display text-3xl font-semibold text-balance">{peek.group_name}</h1>
@@ -151,18 +236,18 @@ function AcceptInvitePage() {
           <>
             <h1 className="font-display text-3xl font-semibold text-balance">{peek.group_name}</h1>
             <p className="mt-2 text-muted-foreground">
-              Te chamaram para ler junto. Entre ou crie a conta com{" "}
-              <span className="text-foreground">{peek.email}</span> para aceitar.
+              Te chamaram para ler junto. Crie sua conta com{" "}
+              <span className="text-foreground">{peek.email}</span> (nome e senha) para aceitar.
             </p>
             <div className="mt-6 grid gap-2">
               <Button asChild size="lg">
-                <Link to="/auth" search={{ convite: token }}>
-                  Entrar e aceitar
+                <Link to="/auth" search={{ modo: "criar", convite: token }}>
+                  Criar conta
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link to="/auth" search={{ modo: "criar", convite: token }}>
-                  Criar conta
+                <Link to="/auth" search={{ convite: token }}>
+                  Já tenho conta
                 </Link>
               </Button>
             </div>

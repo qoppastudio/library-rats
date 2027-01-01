@@ -1,6 +1,6 @@
 -- Convites por e-mail: admin envia, a pessoa aceita com o mesmo endereço.
 
-CREATE TABLE public.group_invites (
+CREATE TABLE IF NOT EXISTS public.group_invites (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   group_id uuid NOT NULL REFERENCES public.groups(id) ON DELETE CASCADE,
   email text NOT NULL CHECK (
@@ -17,8 +17,8 @@ CREATE TABLE public.group_invites (
   accepted_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL
 );
 
-CREATE INDEX group_invites_group_created_idx ON public.group_invites (group_id, created_at DESC);
-CREATE UNIQUE INDEX group_invites_pending_email_idx
+CREATE INDEX IF NOT EXISTS group_invites_group_created_idx ON public.group_invites (group_id, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS group_invites_pending_email_idx
   ON public.group_invites (group_id, email)
   WHERE status = 'pending';
 
@@ -26,11 +26,12 @@ GRANT SELECT ON public.group_invites TO authenticated;
 GRANT ALL ON public.group_invites TO service_role;
 ALTER TABLE public.group_invites ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Admins read invites of their groups" ON public.group_invites;
 CREATE POLICY "Admins read invites of their groups" ON public.group_invites
   FOR SELECT TO authenticated
   USING (group_id IN (SELECT public.user_admin_group_ids()));
 
-CREATE FUNCTION public.invite_to_group(_group_id uuid, _email text)
+CREATE OR REPLACE FUNCTION public.invite_to_group(_group_id uuid, _email text)
 RETURNS TABLE (id uuid, token uuid, email text)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -80,7 +81,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.cancel_group_invite(_invite_id uuid) RETURNS void
+CREATE OR REPLACE FUNCTION public.cancel_group_invite(_invite_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _uid uuid := auth.uid();
@@ -97,7 +98,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public.peek_group_invite(_token uuid)
+CREATE OR REPLACE FUNCTION public.peek_group_invite(_token uuid)
 RETURNS TABLE (group_name text, email text, status text, expires_at timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT
@@ -113,7 +114,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WHERE i.token = _token
 $$;
 
-CREATE FUNCTION public.accept_group_invite(_token uuid) RETURNS uuid
+CREATE OR REPLACE FUNCTION public.accept_group_invite(_token uuid) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
   _uid uuid := auth.uid();
@@ -121,14 +122,37 @@ DECLARE
   _inv public.group_invites%ROWTYPE;
 BEGIN
   IF _uid IS NULL THEN RAISE EXCEPTION 'Entre na sua conta para aceitar o convite.'; END IF;
-  SELECT lower(u.email) INTO _email FROM auth.users u WHERE u.id = _uid;
+
+  SELECT lower(btrim(coalesce(u.email, ''))) INTO _email
+  FROM auth.users u WHERE u.id = _uid;
+
+  IF _email IS NULL OR _email = '' THEN
+    _email := lower(btrim(coalesce(auth.jwt() ->> 'email', '')));
+  END IF;
+
+  IF _email IS NULL OR _email = '' THEN
+    SELECT lower(btrim(i.email)) INTO _email
+    FROM auth.identities i
+    WHERE i.user_id = _uid AND coalesce(i.email, '') <> ''
+    LIMIT 1;
+  END IF;
+
   IF _email IS NULL OR _email = '' THEN
     RAISE EXCEPTION 'Sua conta não tem e-mail. Entre com o endereço que recebeu o convite.';
   END IF;
 
+  INSERT INTO public.profiles (id, name)
+  VALUES (_uid, '')
+  ON CONFLICT (id) DO NOTHING;
+
   SELECT * INTO _inv FROM public.group_invites WHERE token = _token;
   IF NOT FOUND THEN RAISE EXCEPTION 'Convite não encontrado.'; END IF;
-  IF _inv.status = 'accepted' THEN RETURN _inv.group_id; END IF;
+  IF _inv.status = 'accepted' THEN
+    INSERT INTO public.group_members (group_id, user_id, role)
+    VALUES (_inv.group_id, _uid, 'member')
+    ON CONFLICT (group_id, user_id) DO NOTHING;
+    RETURN _inv.group_id;
+  END IF;
   IF _inv.status <> 'pending' THEN RAISE EXCEPTION 'Este convite não está mais válido.'; END IF;
   IF _inv.expires_at < now() THEN RAISE EXCEPTION 'Este convite expirou.'; END IF;
   IF _inv.email <> _email THEN

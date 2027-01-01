@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { inviteEmailCopy } from "@/lib/invite-email";
-import { inviteAcceptUrl, parseInviteEmails } from "@/lib/invite";
+import { inviteAcceptUrl, inviteSignupUrl, parseInviteEmails } from "@/lib/invite";
 
 describe("parseInviteEmails", () => {
   it("splits commas, spaces and semicolons and lowercases", () => {
@@ -25,17 +25,25 @@ describe("parseInviteEmails", () => {
 
 describe("inviteEmailCopy", () => {
   it("puts the club name and accept url in subject, text and html", () => {
-    const copy = inviteEmailCopy("Clube da Rua", "https://example.com/convite/abc");
+    const copy = inviteEmailCopy("Clube da Rua", "https://example.com/auth?modo=criar&convite=abc");
     expect(copy.subject).toContain("Clube da Rua");
-    expect(copy.text).toContain("https://example.com/convite/abc");
+    expect(copy.text).toContain("https://example.com/auth?modo=criar&convite=abc");
     expect(copy.html).toContain("Clube da Rua");
-    expect(copy.html).toContain("https://example.com/convite/abc");
+    expect(copy.html).toContain("modo=criar");
   });
 
   it("escapes html in the club name", () => {
     const copy = inviteEmailCopy("<img src=x onerror=alert(1)>", "https://example.com/c");
     expect(copy.html).not.toContain("<img");
     expect(copy.html).toContain("&lt;img");
+  });
+});
+
+describe("inviteSignupUrl", () => {
+  it("sends the person to create an account with the invite token", () => {
+    expect(inviteSignupUrl("https://example.com/", "11111111-1111-1111-1111-111111111111")).toBe(
+      "https://example.com/auth?modo=criar&convite=11111111-1111-1111-1111-111111111111",
+    );
   });
 });
 
