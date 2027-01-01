@@ -32,7 +32,7 @@ npm i
 3. `npm run dev`
 4. `npm test`
 
-Self-host e deploy: [`docs/self-host.md`](docs/self-host.md).
+Self-host e deploy: [`docs/self-host.md`](docs/self-host.md). Convites por e-mail: [Resend](https://resend.com) no servidor (`RESEND_API_KEY`).
 
 ## Contribuir
 

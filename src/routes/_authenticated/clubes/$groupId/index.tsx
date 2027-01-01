@@ -466,55 +466,67 @@ function MembersTab({
   });
 
   return (
-    <ul className="space-y-2">
-      {members.map((m) => {
-        const name = m.profiles?.name || "Leitor";
-        return (
-          <li
-            key={m.user_id}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-3"
-          >
-            <UserAvatar name={name} path={m.profiles?.avatar_url} />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">
-                {name}{" "}
-                {m.user_id === userId ? (
-                  <span className="font-normal text-muted-foreground">(você)</span>
+    <div className="space-y-3">
+      {isAdmin ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Quem já está lendo neste clube.</p>
+          <Button asChild size="sm">
+            <Link to="/clubes/$groupId/convidar" params={{ groupId: group.id }}>
+              Convidar
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+      <ul className="space-y-2">
+        {members.map((m) => {
+          const name = m.profiles?.name || "Leitor";
+          return (
+            <li
+              key={m.user_id}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-3"
+            >
+              <UserAvatar name={name} path={m.profiles?.avatar_url} />
+              <div className="min-w-0">
+                <p className="truncate font-semibold">
+                  {name}{" "}
+                  {m.user_id === userId ? (
+                    <span className="font-normal text-muted-foreground">(você)</span>
+                  ) : null}
+                </p>
+                {m.role === "admin" ? (
+                  <p className="text-sm text-muted-foreground">Administrador</p>
                 ) : null}
-              </p>
-              {m.role === "admin" ? (
-                <p className="text-sm text-muted-foreground">Administrador</p>
+              </div>
+              {m.role !== "admin" && m.user_id === userId ? (
+                <ConfirmButton
+                  trigger={
+                    <Button variant="outline" size="sm">
+                      Sair do clube
+                    </Button>
+                  }
+                  title="Sair do clube?"
+                  description="Você deixa de ver os desafios e o ranking deste clube."
+                  confirmLabel="Sair"
+                  onConfirm={() => remove.mutate(m.user_id)}
+                />
+              ) : m.role !== "admin" && isAdmin ? (
+                <ConfirmButton
+                  trigger={
+                    <Button variant="outline" size="sm">
+                      Remover
+                    </Button>
+                  }
+                  title={`Remover ${name}?`}
+                  description="A pessoa perde o acesso ao clube. Ela pode voltar com o código de convite."
+                  confirmLabel="Remover"
+                  onConfirm={() => remove.mutate(m.user_id)}
+                />
               ) : null}
-            </div>
-            {m.role !== "admin" && m.user_id === userId ? (
-              <ConfirmButton
-                trigger={
-                  <Button variant="outline" size="sm">
-                    Sair do clube
-                  </Button>
-                }
-                title="Sair do clube?"
-                description="Você deixa de ver os desafios e o ranking deste clube."
-                confirmLabel="Sair"
-                onConfirm={() => remove.mutate(m.user_id)}
-              />
-            ) : m.role !== "admin" && isAdmin ? (
-              <ConfirmButton
-                trigger={
-                  <Button variant="outline" size="sm">
-                    Remover
-                  </Button>
-                }
-                title={`Remover ${name}?`}
-                description="A pessoa perde o acesso ao clube. Ela pode voltar com o código de convite."
-                confirmLabel="Remover"
-                onConfirm={() => remove.mutate(m.user_id)}
-              />
-            ) : null}
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

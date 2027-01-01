@@ -9,15 +9,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSignedIn } from "@/hooks/use-signed-in";
 import { supabase } from "@/integrations/supabase/client";
+import { isUuid } from "@/lib/queries";
 import { authErrorMessage, passwordProblems } from "@/lib/password";
 import { pageMeta } from "@/lib/seo";
 
 type Mode = "entrar" | "criar" | "recuperar";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { modo?: "criar" | "recuperar" } => {
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { modo?: "criar" | "recuperar"; convite?: string } => {
     const modo = s["modo"];
-    return modo === "criar" || modo === "recuperar" ? { modo } : {};
+    const convite =
+      typeof s["convite"] === "string" && isUuid(s["convite"]) ? s["convite"] : undefined;
+    return {
+      ...(modo === "criar" || modo === "recuperar" ? { modo } : {}),
+      ...(convite ? { convite } : {}),
+    };
   },
   head: () => ({
     meta: pageMeta(
@@ -56,8 +64,13 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (signedIn) void navigate({ to: "/clubes", replace: true });
-  }, [signedIn, navigate]);
+    if (!signedIn) return;
+    if (search.convite) {
+      void navigate({ to: "/convite/$token", params: { token: search.convite }, replace: true });
+      return;
+    }
+    void navigate({ to: "/clubes", replace: true });
+  }, [signedIn, navigate, search.convite]);
 
   useEffect(() => {
     setError(null);
@@ -72,19 +85,39 @@ function AuthPage() {
       if (mode === "entrar") {
         const { error: e } = await supabase.auth.signInWithPassword({ email, password });
         if (e) return setError(authErrorMessage(e));
-        await navigate({ to: "/clubes", replace: true });
+        if (search.convite) {
+          await navigate({
+            to: "/convite/$token",
+            params: { token: search.convite },
+            replace: true,
+          });
+        } else {
+          await navigate({ to: "/clubes", replace: true });
+        }
       } else if (mode === "criar") {
         if (!name.trim()) return setError("Informe seu nome.");
         const problems = passwordProblems(password);
         if (problems.length > 0) return setError(problems.join(" "));
+        const afterSignup = search.convite
+          ? `${window.location.origin}/convite/${search.convite}`
+          : window.location.origin;
         const { data, error: e } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { name: name.trim() } },
+          options: { emailRedirectTo: afterSignup, data: { name: name.trim() } },
         });
         if (e) return setError(authErrorMessage(e));
-        if (data.session) await navigate({ to: "/clubes", replace: true });
-        else setSent("confirm");
+        if (data.session) {
+          if (search.convite) {
+            await navigate({
+              to: "/convite/$token",
+              params: { token: search.convite },
+              replace: true,
+            });
+          } else {
+            await navigate({ to: "/clubes", replace: true });
+          }
+        } else setSent("confirm");
       } else {
         const { error: e } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -116,7 +149,9 @@ function AuthPage() {
                 : `Se ${email} tiver uma conta, você receberá um link para criar uma nova senha.`}
             </p>
             <Button asChild variant="outline" className="mt-6">
-              <Link to="/auth">Voltar para entrar</Link>
+              <Link to="/auth" search={search.convite ? { convite: search.convite } : {}}>
+                Voltar para entrar
+              </Link>
             </Button>
           </div>
         ) : (
@@ -163,7 +198,10 @@ function AuthPage() {
                     <Label htmlFor="password">Senha</Label>
                     <Link
                       to="/auth"
-                      search={{ modo: "recuperar" }}
+                      search={{
+                        modo: "recuperar",
+                        ...(search.convite ? { convite: search.convite } : {}),
+                      }}
                       className="text-sm font-medium text-primary underline-offset-4 hover:underline"
                     >
                       Esqueci minha senha
@@ -200,6 +238,7 @@ function AuthPage() {
                   Já tem conta?{" "}
                   <Link
                     to="/auth"
+                    search={search.convite ? { convite: search.convite } : {}}
                     className="font-semibold text-primary underline-offset-4 hover:underline"
                   >
                     Entrar
@@ -210,7 +249,10 @@ function AuthPage() {
                   Ainda não tem conta?{" "}
                   <Link
                     to="/auth"
-                    search={{ modo: "criar" }}
+                    search={{
+                      modo: "criar",
+                      ...(search.convite ? { convite: search.convite } : {}),
+                    }}
                     className="font-semibold text-primary underline-offset-4 hover:underline"
                   >
                     Criar conta
@@ -219,6 +261,7 @@ function AuthPage() {
               ) : (
                 <Link
                   to="/auth"
+                  search={search.convite ? { convite: search.convite } : {}}
                   className="font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   Voltar para entrar

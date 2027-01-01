@@ -15,6 +15,13 @@
       "when": 1798806796747,
       "tag": "0001_avatars_fellow_members_read",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1767273600000,
+      "tag": "0002_group_email_invites",
+      "breakpoints": true
     }
   ]
 }

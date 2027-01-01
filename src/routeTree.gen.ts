@@ -14,8 +14,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as ConviteTokenRouteImport } from './routes/convite/$token'
 import { Route as AuthenticatedClubesIndexRouteImport } from './routes/_authenticated/clubes/index'
 import { Route as AuthenticatedClubesGroupIdIndexRouteImport } from './routes/_authenticated/clubes/$groupId/index'
+import { Route as AuthenticatedClubesGroupIdConvidarRouteImport } from './routes/_authenticated/clubes/$groupId/convidar'
 import { Route as AuthenticatedClubesGroupIdDesafiosChallengeIdRouteImport } from './routes/_authenticated/clubes/$groupId/desafios/$challengeId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +44,11 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ConviteTokenRoute = ConviteTokenRouteImport.update({
+  id: '/convite/$token',
+  path: '/convite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedClubesIndexRoute =
   AuthenticatedClubesIndexRouteImport.update({
     id: '/clubes/',
@@ -52,6 +59,12 @@ const AuthenticatedClubesGroupIdIndexRoute =
   AuthenticatedClubesGroupIdIndexRouteImport.update({
     id: '/clubes/$groupId/',
     path: '/clubes/$groupId/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedClubesGroupIdConvidarRoute =
+  AuthenticatedClubesGroupIdConvidarRouteImport.update({
+    id: '/clubes/$groupId/convidar',
+    path: '/clubes/$groupId/convidar',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedClubesGroupIdDesafiosChallengeIdRoute =
@@ -66,7 +79,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/clubes/': typeof AuthenticatedClubesIndexRoute
+  '/clubes/$groupId/convidar': typeof AuthenticatedClubesGroupIdConvidarRoute
   '/clubes/$groupId/': typeof AuthenticatedClubesGroupIdIndexRoute
   '/clubes/$groupId/desafios/$challengeId': typeof AuthenticatedClubesGroupIdDesafiosChallengeIdRoute
 }
@@ -75,7 +90,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/clubes': typeof AuthenticatedClubesIndexRoute
+  '/clubes/$groupId/convidar': typeof AuthenticatedClubesGroupIdConvidarRoute
   '/clubes/$groupId': typeof AuthenticatedClubesGroupIdIndexRoute
   '/clubes/$groupId/desafios/$challengeId': typeof AuthenticatedClubesGroupIdDesafiosChallengeIdRoute
 }
@@ -86,7 +103,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/convite/$token': typeof ConviteTokenRoute
   '/_authenticated/clubes/': typeof AuthenticatedClubesIndexRoute
+  '/_authenticated/clubes/$groupId/convidar': typeof AuthenticatedClubesGroupIdConvidarRoute
   '/_authenticated/clubes/$groupId/': typeof AuthenticatedClubesGroupIdIndexRoute
   '/_authenticated/clubes/$groupId/desafios/$challengeId': typeof AuthenticatedClubesGroupIdDesafiosChallengeIdRoute
 }
@@ -97,7 +116,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/perfil'
+    | '/convite/$token'
     | '/clubes/'
+    | '/clubes/$groupId/convidar'
     | '/clubes/$groupId/'
     | '/clubes/$groupId/desafios/$challengeId'
   fileRoutesByTo: FileRoutesByTo
@@ -106,7 +127,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/perfil'
+    | '/convite/$token'
     | '/clubes'
+    | '/clubes/$groupId/convidar'
     | '/clubes/$groupId'
     | '/clubes/$groupId/desafios/$challengeId'
   id:
@@ -116,7 +139,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/_authenticated/perfil'
+    | '/convite/$token'
     | '/_authenticated/clubes/'
+    | '/_authenticated/clubes/$groupId/convidar'
     | '/_authenticated/clubes/$groupId/'
     | '/_authenticated/clubes/$groupId/desafios/$challengeId'
   fileRoutesById: FileRoutesById
@@ -126,6 +151,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ConviteTokenRoute: typeof ConviteTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,6 +191,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/convite/$token': {
+      id: '/convite/$token'
+      path: '/convite/$token'
+      fullPath: '/convite/$token'
+      preLoaderRoute: typeof ConviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/clubes/': {
       id: '/_authenticated/clubes/'
       path: '/clubes'
@@ -177,6 +210,13 @@ declare module '@tanstack/react-router' {
       path: '/clubes/$groupId'
       fullPath: '/clubes/$groupId/'
       preLoaderRoute: typeof AuthenticatedClubesGroupIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/clubes/$groupId/convidar': {
+      id: '/_authenticated/clubes/$groupId/convidar'
+      path: '/clubes/$groupId/convidar'
+      fullPath: '/clubes/$groupId/convidar'
+      preLoaderRoute: typeof AuthenticatedClubesGroupIdConvidarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/clubes/$groupId/desafios/$challengeId': {
@@ -192,6 +232,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
   AuthenticatedClubesIndexRoute: typeof AuthenticatedClubesIndexRoute
+  AuthenticatedClubesGroupIdConvidarRoute: typeof AuthenticatedClubesGroupIdConvidarRoute
   AuthenticatedClubesGroupIdIndexRoute: typeof AuthenticatedClubesGroupIdIndexRoute
   AuthenticatedClubesGroupIdDesafiosChallengeIdRoute: typeof AuthenticatedClubesGroupIdDesafiosChallengeIdRoute
 }
@@ -199,6 +240,8 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
   AuthenticatedClubesIndexRoute: AuthenticatedClubesIndexRoute,
+  AuthenticatedClubesGroupIdConvidarRoute:
+    AuthenticatedClubesGroupIdConvidarRoute,
   AuthenticatedClubesGroupIdIndexRoute: AuthenticatedClubesGroupIdIndexRoute,
   AuthenticatedClubesGroupIdDesafiosChallengeIdRoute:
     AuthenticatedClubesGroupIdDesafiosChallengeIdRoute,
@@ -212,17 +255,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ConviteTokenRoute: ConviteTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

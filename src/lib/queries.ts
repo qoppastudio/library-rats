@@ -78,6 +78,32 @@ export const membersQuery = (groupId: string) =>
     },
   });
 
+export const groupInvitesQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: ["group", groupId, "invites"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("group_invites")
+        .select("id, email, status, created_at, expires_at, token")
+        .eq("group_id", groupId)
+        .neq("status", "cancelled")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+export const peekInviteQuery = (token: string) =>
+  queryOptions({
+    queryKey: ["invite", token],
+    queryFn: async () => {
+      if (!isUuid(token)) return null;
+      const { data, error } = await supabase.rpc("peek_group_invite", { _token: token });
+      if (error) throw error;
+      return data[0] ?? null;
+    },
+  });
+
 export const challengesQuery = (groupId: string) =>
   queryOptions({
     queryKey: ["group", groupId, "challenges"],

@@ -281,6 +281,61 @@ export type Database = {
           },
         ];
       };
+      group_invites: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          created_at: string;
+          email: string;
+          expires_at: string;
+          group_id: string;
+          id: string;
+          invited_by: string;
+          status: string;
+          token: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          email: string;
+          expires_at?: string;
+          group_id: string;
+          id?: string;
+          invited_by: string;
+          status?: string;
+          token?: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          group_id?: string;
+          id?: string;
+          invited_by?: string;
+          status?: string;
+          token?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_invites_invited_by_fkey";
+            columns: ["invited_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       groups: {
         Row: {
           comments_visible: boolean;
@@ -380,6 +435,8 @@ export type Database = {
           user_id: string;
         }[];
       };
+      accept_group_invite: { Args: { _token: string }; Returns: string };
+      cancel_group_invite: { Args: { _invite_id: string }; Returns: undefined };
       create_group: {
         Args: {
           _comments_visible: boolean;
@@ -392,7 +449,24 @@ export type Database = {
         Returns: string;
       };
       draw_book: { Args: { _challenge_id: string }; Returns: string };
+      invite_to_group: {
+        Args: { _email: string; _group_id: string };
+        Returns: {
+          email: string;
+          id: string;
+          token: string;
+        }[];
+      };
       join_group: { Args: { _code: string }; Returns: string };
+      peek_group_invite: {
+        Args: { _token: string };
+        Returns: {
+          email: string;
+          expires_at: string;
+          group_name: string;
+          status: string;
+        }[];
+      };
       user_admin_group_ids: {
         Args: Record<PropertyKey, never>;
         Returns: string[];

@@ -27,6 +27,14 @@ npm run lint
 1. Build: `npm run build` (Nitro, preset `node-server`).
 2. Start: `npm start` → `node .output/server/index.mjs`.
 3. Variáveis no host: as mesmas do `.env` (sem commitar o arquivo). Defina `PORT` se a plataforma exigir.
-4. No Auth, coloque a URL pública em Site URL e Redirect URLs (`/reset-password`).
+4. No Auth, coloque a URL pública em Site URL e Redirect URLs (`/reset-password` e `/convite/**`).
+
+## 4. E-mail de convite (sugestão: Resend)
+
+O Library Rats envia o convite do clube pelo [Resend](https://resend.com) (SDK no servidor Nitro, chave fora do browser). Sem as variáveis, o convite é criado e quem administra copia o link.
+
+1. Crie uma API key com permissão só de envio.
+2. Verifique um domínio (de preferência um subdomínio tipo `mail.seudominio.com`) e use um `from` desse domínio. O `onboarding@resend.dev` só entrega para o e-mail da sua conta Resend.
+3. No host (Railway etc.): `RESEND_API_KEY`, `RESEND_FROM` (`Library Rats <convites@mail.seudominio.com>`), `APP_URL` com a URL pública.
 
 Qualquer plataforma que rode Node 22+ e sirva o output do Nitro serve. O preset não é Cloudflare.
