@@ -14,6 +14,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # Windows-generated lockfiles omit Linux optional native deps that `npm ci` requires.
+      - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run lint
