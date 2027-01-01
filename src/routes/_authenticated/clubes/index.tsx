@@ -48,7 +48,7 @@ function GroupsPage() {
     <div className="space-y-6">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:flex sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold">Meus clubes</h1>
+          <h1 className="font-display text-3xl font-semibold">Meus clubes</h1>
           <p className="text-muted-foreground">Crie um clube ou entre com um código de convite.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -60,7 +60,7 @@ function GroupsPage() {
       {profile && !profile.avatar_url ? (
         <Link
           to="/perfil"
-          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-highlight-soft p-4 text-highlight-foreground"
+          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-highlight-soft p-4 text-highlight-foreground"
         >
           <Camera className="size-5" aria-hidden="true" />
           <span className="font-medium">Adicione sua foto para o clube reconhecer você.</span>
@@ -69,7 +69,7 @@ function GroupsPage() {
       ) : null}
 
       {groups.length === 0 ? (
-        <div className="rounded-2xl border border-dashed bg-card p-8 text-center">
+        <div className="rounded-lg border border-dashed bg-card p-8 text-center">
           <h2 className="text-xl font-semibold">Você ainda não está em nenhum clube</h2>
           <p className="mt-1 text-muted-foreground">
             Crie o seu e convide quem lê com você, ou peça o código de um clube que já existe.
@@ -82,7 +82,7 @@ function GroupsPage() {
               <Link
                 to="/clubes/$groupId"
                 params={{ groupId: group.id }}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-5 transition-shadow hover:shadow-soft"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-5 transition-colors hover:bg-muted/60"
               >
                 <div className="min-w-0">
                   <h2 className="truncate text-xl font-semibold">{group.name}</h2>
@@ -94,10 +94,7 @@ function GroupsPage() {
                     {group.role === "admin" ? <Badge>Administrador</Badge> : null}
                   </div>
                 </div>
-                <ChevronRight
-                  className="size-5 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -143,9 +140,7 @@ function JoinGroupDialog({ userId }: { userId: string }) {
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>Entrar em um clube</DialogTitle>
-            <DialogDescription>
-              Digite o código de convite que o clube compartilhou.
-            </DialogDescription>
+            <DialogDescription>Digite o código de convite que o clube compartilhou.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="invite-code">Código de convite</Label>
@@ -223,13 +218,7 @@ function CreateGroupDialog({ userId }: { userId: string }) {
 
           <div className="space-y-2">
             <Label htmlFor="group-name">Nome do clube</Label>
-            <Input
-              id="group-name"
-              required
-              maxLength={80}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+            <Input id="group-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="group-description">Descrição (opcional)</Label>
@@ -245,36 +234,16 @@ function CreateGroupDialog({ userId }: { userId: string }) {
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Formato</legend>
             <RadioGroup value={format} onValueChange={setFormat} className="gap-2">
-              <ChoiceRow
-                id="format-shared"
-                value="shared"
-                title="Leitura conjunta"
-                text="Todos leem o mesmo livro."
-              />
-              <ChoiceRow
-                id="format-free"
-                value="free"
-                title="Livros livres"
-                text="Cada pessoa escolhe a própria leitura."
-              />
+              <ChoiceRow id="format-shared" value="shared" title="Leitura conjunta" text="Todos leem o mesmo livro." />
+              <ChoiceRow id="format-free" value="free" title="Livros livres" text="Cada pessoa escolhe a própria leitura." />
             </RadioGroup>
           </fieldset>
 
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Como a leitura é registrada</legend>
             <RadioGroup value={unit} onValueChange={setUnit} className="gap-2">
-              <ChoiceRow
-                id="unit-pages"
-                value="pages"
-                title="Páginas lidas"
-                text="Cada registro informa quantas páginas."
-              />
-              <ChoiceRow
-                id="unit-minutes"
-                value="minutes"
-                title="Minutos de leitura"
-                text="Cada registro informa quanto tempo."
-              />
+              <ChoiceRow id="unit-pages" value="pages" title="Páginas lidas" text="Cada registro informa quantas páginas." />
+              <ChoiceRow id="unit-minutes" value="minutes" title="Minutos de leitura" text="Cada registro informa quanto tempo." />
             </RadioGroup>
             <p className="text-sm text-muted-foreground">
               Formato e forma de registro não podem ser alterados depois.

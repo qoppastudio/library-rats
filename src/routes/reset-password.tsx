@@ -11,13 +11,9 @@ import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
-    meta: pageMeta(
-      "Nova senha — Library Rats",
-      "Defina uma nova senha para sua conta no Library Rats.",
-      {
-        private: true,
-      },
-    ),
+    meta: pageMeta("Nova senha — Library Rats", "Defina uma nova senha para sua conta no Library Rats.", {
+      private: true,
+    }),
   }),
   component: ResetPasswordPage,
 });
@@ -69,23 +65,15 @@ function ResetPasswordPage() {
       <Link to="/" aria-label="Library Rats — início">
         <Logo />
       </Link>
-      <main className="mt-8 w-full max-w-md rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
-        <h1 className="text-3xl font-semibold">Nova senha</h1>
+      <main className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
+        <h1 className="font-display text-3xl font-semibold">Nova senha</h1>
         {ready === undefined ? (
           <p className="mt-2 text-muted-foreground">Verificando o link…</p>
         ) : ready ? (
           <form onSubmit={submit} className="mt-6 space-y-4">
-            <PasswordField
-              id="new-password"
-              label="Nova senha"
-              value={password}
-              onChange={setPassword}
-            />
+            <PasswordField id="new-password" label="Nova senha" value={password} onChange={setPassword} />
             {error ? (
-              <p
-                role="alert"
-                className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
-              >
+              <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {error}
               </p>
             ) : null}

@@ -2,7 +2,7 @@
 
 Clube do livro em grupo: desafios, registro de leitura, roleta de livros e ranking para manter o hábito.
 
-**Library Rats** é um projeto open-source da [Qoppa Studio](https://github.com/qoppastudio) (MIT). Você hospeda a sua instância com as credenciais que escolher.
+**Library Rats** é um projeto open-source da [Qoppa Studio](https://github.com/qoppastudio) (MIT). Você hospeda a sua instância com as credenciais que escolher. Não há hotsite: `/` entra no sistema (login ou clubes).
 
 English: a GymRats-style reading club — groups, challenges, check-ins, a book roulette and rankings. Self-host with your own Postgres/Auth (we suggest [Supabase](https://supabase.com) + [Railway](https://railway.app)). See the Portuguese docs below for the database steps.
 

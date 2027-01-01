@@ -105,11 +105,11 @@ function AuthPage() {
         <Logo />
       </Link>
 
-      <main className="mt-8 w-full max-w-md rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
+      <main className="mt-8 w-full max-w-md rounded-lg border bg-card p-6 sm:p-8">
         {sent ? (
           <div className="text-center">
             <MailCheck className="mx-auto size-10 text-primary" aria-hidden="true" />
-            <h1 className="mt-4 text-2xl font-semibold">Confira seu e-mail</h1>
+            <h1 className="mt-4 font-display text-2xl font-semibold">Confira seu e-mail</h1>
             <p className="mt-2 text-muted-foreground">
               {sent === "confirm"
                 ? `Enviamos um link de confirmação para ${email}. Clique nele para ativar sua conta e entrar.`
@@ -121,7 +121,7 @@ function AuthPage() {
           </div>
         ) : (
           <>
-            <h1 className="text-3xl font-semibold">{copy.title}</h1>
+            <h1 className="font-display text-3xl font-semibold">{copy.title}</h1>
             <p className="mt-1 text-muted-foreground">{copy.text}</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
@@ -150,12 +150,7 @@ function AuthPage() {
                 />
               </div>
               {mode === "criar" ? (
-                <PasswordField
-                  id="password"
-                  label="Senha"
-                  value={password}
-                  onChange={setPassword}
-                />
+                <PasswordField id="password" label="Senha" value={password} onChange={setPassword} />
               ) : null}
               {mode === "entrar" ? (
                 <div className="space-y-2">
@@ -181,10 +176,7 @@ function AuthPage() {
               ) : null}
 
               {error ? (
-                <p
-                  role="alert"
-                  className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
-                >
+                <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">
                   {error}
                 </p>
               ) : null}
@@ -198,10 +190,7 @@ function AuthPage() {
               {mode === "criar" ? (
                 <>
                   Já tem conta?{" "}
-                  <Link
-                    to="/auth"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
-                  >
+                  <Link to="/auth" className="font-semibold text-primary underline-offset-4 hover:underline">
                     Entrar
                   </Link>
                 </>
@@ -217,10 +206,7 @@ function AuthPage() {
                   </Link>
                 </>
               ) : (
-                <Link
-                  to="/auth"
-                  className="font-semibold text-primary underline-offset-4 hover:underline"
-                >
+                <Link to="/auth" className="font-semibold text-primary underline-offset-4 hover:underline">
                   Voltar para entrar
                 </Link>
               )}

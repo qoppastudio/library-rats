@@ -36,13 +36,7 @@ import {
   todayString,
   unitLabel,
 } from "@/lib/labels";
-import {
-  challengesQuery,
-  commentsQuery,
-  groupQuery,
-  membersQuery,
-  type Group,
-} from "@/lib/queries";
+import { challengesQuery, commentsQuery, groupQuery, membersQuery, type Group } from "@/lib/queries";
 import { SCORING_RULES } from "@/lib/scoring";
 import { pageMeta } from "@/lib/seo";
 
@@ -98,24 +92,18 @@ function GroupPage() {
 
   return (
     <div className="space-y-5">
-      <Link
-        to="/clubes"
-        className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-      >
+      <Link to="/clubes" className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4" aria-hidden="true" /> Meus clubes
       </Link>
 
-      <header
-        className="rounded-3xl p-5 text-primary-foreground shadow-soft"
-        style={{ backgroundImage: "var(--gradient-hero)" }}
-      >
-        <h1 className="text-3xl font-semibold">{group.name}</h1>
-        {group.description ? <p className="mt-1 opacity-90">{group.description}</p> : null}
-        <p className="mt-3 text-sm font-medium opacity-90">
+      <header className="rounded-lg bg-primary p-5 text-primary-foreground">
+        <h1 className="font-display text-3xl font-semibold">{group.name}</h1>
+        {group.description ? <p className="mt-1 text-primary-foreground/90">{group.description}</p> : null}
+        <p className="mt-3 text-sm font-medium text-primary-foreground/90">
           {formatLabel(group.format)} · registro em {unitLabel(group.unit)} · {members.length}{" "}
           {members.length === 1 ? "participante" : "participantes"}
         </p>
-        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-primary-foreground/10 p-3">
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-md bg-primary-foreground/10 p-3">
           <div className="min-w-0">
             <p className="text-xs opacity-80">Código de convite</p>
             <p className="font-mono text-lg font-semibold tracking-widest">{group.invite_code}</p>
@@ -163,7 +151,7 @@ function ChallengesTab({ group, isAdmin }: { group: Group; isAdmin: boolean }) {
     <div className="space-y-3">
       {isAdmin ? <CreateChallengeDialog group={group} /> : null}
       {challenges.length === 0 ? (
-        <div className="rounded-2xl border border-dashed bg-card p-8 text-center">
+        <div className="rounded-lg border border-dashed bg-card p-8 text-center">
           <h2 className="text-xl font-semibold">Nenhum desafio ainda</h2>
           <p className="mt-1 text-muted-foreground">
             {isAdmin
@@ -180,18 +168,15 @@ function ChallengesTab({ group, isAdmin }: { group: Group; isAdmin: boolean }) {
                 <Link
                   to="/clubes/$groupId/desafios/$challengeId"
                   params={{ groupId: group.id, challengeId: c.id }}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-5 transition-shadow hover:shadow-soft"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-5 transition-colors hover:bg-muted/60"
                 >
                   <div className="min-w-0">
                     <h2 className="truncate text-xl font-semibold">{c.name}</h2>
                     <p className="text-sm text-muted-foreground">
-                      {formatDay(c.starts_on)} a {formatDay(c.ends_on)} ·{" "}
-                      {ruleLabel(c.scoring_rule, group.unit)}
+                      {formatDay(c.starts_on)} a {formatDay(c.ends_on)} · {ruleLabel(c.scoring_rule, group.unit)}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <Badge variant={status === "active" ? "default" : "secondary"}>
-                        {STATUS_LABEL[status]}
-                      </Badge>
+                      <Badge variant={status === "active" ? "default" : "secondary"}>{STATUS_LABEL[status]}</Badge>
                       {group.format === "shared" ? (
                         <Badge variant="secondary" className="max-w-full truncate">
                           {c.book_title ?? "Livro a escolher"}
@@ -199,10 +184,7 @@ function ChallengesTab({ group, isAdmin }: { group: Group; isAdmin: boolean }) {
                       ) : null}
                     </div>
                   </div>
-                  <ChevronRight
-                    className="size-5 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
               </li>
             );
@@ -227,13 +209,7 @@ function CreateChallengeDialog({ group }: { group: Group }) {
     mutationFn: async () => {
       const { data, error } = await supabase
         .from("challenges")
-        .insert({
-          group_id: group.id,
-          name: name.trim(),
-          scoring_rule: rule,
-          starts_on: startsOn,
-          ends_on: endsOn,
-        })
+        .insert({ group_id: group.id, name: name.trim(), scoring_rule: rule, starts_on: startsOn, ends_on: endsOn })
         .select("id")
         .single();
       if (error) throw error;
@@ -252,8 +228,7 @@ function CreateChallengeDialog({ group }: { group: Group }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (endsOn < startsOn)
-      return void toast.error("O fim do desafio precisa ser depois do início.");
+    if (endsOn < startsOn) return void toast.error("O fim do desafio precisa ser depois do início.");
     if (name.trim()) create.mutate();
   }
 
@@ -276,48 +251,23 @@ function CreateChallengeDialog({ group }: { group: Group }) {
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="challenge-name">Nome do desafio</Label>
-            <Input
-              id="challenge-name"
-              required
-              maxLength={80}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+            <Input id="challenge-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
               <Label htmlFor="challenge-start">Início</Label>
-              <Input
-                id="challenge-start"
-                type="date"
-                required
-                value={startsOn}
-                onChange={(e) => setStartsOn(e.target.value)}
-              />
+              <Input id="challenge-start" type="date" required value={startsOn} onChange={(e) => setStartsOn(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="challenge-end">Fim</Label>
-              <Input
-                id="challenge-end"
-                type="date"
-                required
-                min={startsOn}
-                value={endsOn}
-                onChange={(e) => setEndsOn(e.target.value)}
-              />
+              <Input id="challenge-end" type="date" required min={startsOn} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
             </div>
           </div>
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">Regra do ranking</legend>
             <RadioGroup value={rule} onValueChange={setRule} className="gap-2">
               {SCORING_RULES.map((r) => (
-                <ChoiceRow
-                  key={r}
-                  id={`rule-${r}`}
-                  value={r}
-                  title={ruleLabel(r, group.unit)}
-                  text={RULE_TEXT[r]}
-                />
+                <ChoiceRow key={r} id={`rule-${r}`} value={r} title={ruleLabel(r, group.unit)} text={RULE_TEXT[r]} />
               ))}
             </RadioGroup>
             <p className="text-sm text-muted-foreground">A regra não pode ser alterada depois.</p>
@@ -344,14 +294,11 @@ function CommentsTab({ group, userId }: { group: Group; userId: string }) {
   const { data: comments } = useSuspenseQuery(commentsQuery(group.id));
   const [body, setBody] = useState("");
   const queryClient = useQueryClient();
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: ["group", group.id, "comments"] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["group", group.id, "comments"] });
 
   const add = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase
-        .from("comments")
-        .insert({ group_id: group.id, body: body.trim() });
+      const { error } = await supabase.from("comments").insert({ group_id: group.id, body: body.trim() });
       if (error) throw error;
     },
     onSuccess: async () => {
@@ -377,11 +324,11 @@ function CommentsTab({ group, userId }: { group: Group; userId: string }) {
   return (
     <div className="space-y-4">
       {!group.comments_visible ? (
-        <p className="rounded-2xl bg-highlight-soft p-4 text-sm font-medium text-highlight-foreground">
+        <p className="rounded-lg bg-highlight-soft p-4 text-sm font-medium text-highlight-foreground">
           Neste clube os comentários não ficam visíveis para todos: você vê apenas os seus.
         </p>
       ) : null}
-      <form onSubmit={submit} className="rounded-2xl border bg-card p-4">
+      <form onSubmit={submit} className="rounded-lg border bg-card p-4">
         <Label htmlFor="comment-body">Seu comentário</Label>
         <Textarea
           id="comment-body"
@@ -401,10 +348,7 @@ function CommentsTab({ group, userId }: { group: Group; userId: string }) {
       ) : (
         <ul className="space-y-3">
           {comments.map((c) => (
-            <li
-              key={c.id}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-2xl border bg-card p-4"
-            >
+            <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-lg border bg-card p-4">
               <UserAvatar name={c.profiles?.name || "Leitor"} path={c.profiles?.avatar_url} />
               <div className="min-w-0">
                 <p className="text-sm">
@@ -414,12 +358,7 @@ function CommentsTab({ group, userId }: { group: Group; userId: string }) {
                 <p className="mt-1 whitespace-pre-wrap break-words">{c.body}</p>
               </div>
               {c.user_id === userId ? (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Apagar comentário"
-                  onClick={() => remove.mutate(c.id)}
-                >
+                <Button variant="ghost" size="icon-sm" aria-label="Apagar comentário" onClick={() => remove.mutate(c.id)}>
                   <Trash2 aria-hidden="true" />
                 </Button>
               ) : null}
@@ -431,26 +370,14 @@ function CommentsTab({ group, userId }: { group: Group; userId: string }) {
   );
 }
 
-function MembersTab({
-  group,
-  userId,
-  isAdmin,
-}: {
-  group: Group;
-  userId: string;
-  isAdmin: boolean;
-}) {
+function MembersTab({ group, userId, isAdmin }: { group: Group; userId: string; isAdmin: boolean }) {
   const { data: members } = useSuspenseQuery(membersQuery(group.id));
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const remove = useMutation({
     mutationFn: async (memberId: string) => {
-      const { error } = await supabase
-        .from("group_members")
-        .delete()
-        .eq("group_id", group.id)
-        .eq("user_id", memberId);
+      const { error } = await supabase.from("group_members").delete().eq("group_id", group.id).eq("user_id", memberId);
       if (error) throw error;
       return memberId;
     },
@@ -471,29 +398,17 @@ function MembersTab({
       {members.map((m) => {
         const name = m.profiles?.name || "Leitor";
         return (
-          <li
-            key={m.user_id}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-3"
-          >
+          <li key={m.user_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border bg-card p-3">
             <UserAvatar name={name} path={m.profiles?.avatar_url} />
             <div className="min-w-0">
               <p className="truncate font-semibold">
-                {name}{" "}
-                {m.user_id === userId ? (
-                  <span className="font-normal text-muted-foreground">(você)</span>
-                ) : null}
+                {name} {m.user_id === userId ? <span className="font-normal text-muted-foreground">(você)</span> : null}
               </p>
-              {m.role === "admin" ? (
-                <p className="text-sm text-muted-foreground">Administrador</p>
-              ) : null}
+              {m.role === "admin" ? <p className="text-sm text-muted-foreground">Administrador</p> : null}
             </div>
             {m.role !== "admin" && m.user_id === userId ? (
               <ConfirmButton
-                trigger={
-                  <Button variant="outline" size="sm">
-                    Sair do clube
-                  </Button>
-                }
+                trigger={<Button variant="outline" size="sm">Sair do clube</Button>}
                 title="Sair do clube?"
                 description="Você deixa de ver os desafios e o ranking deste clube."
                 confirmLabel="Sair"
@@ -501,11 +416,7 @@ function MembersTab({
               />
             ) : m.role !== "admin" && isAdmin ? (
               <ConfirmButton
-                trigger={
-                  <Button variant="outline" size="sm">
-                    Remover
-                  </Button>
-                }
+                trigger={<Button variant="outline" size="sm">Remover</Button>}
                 title={`Remover ${name}?`}
                 description="A pessoa perde o acesso ao clube. Ela pode voltar com o código de convite."
                 confirmLabel="Remover"
@@ -531,12 +442,7 @@ function SettingsTab({ group }: { group: Group }) {
     mutationFn: async () => {
       const { error } = await supabase
         .from("groups")
-        .update({
-          name: name.trim(),
-          description: description.trim(),
-          pace_visible: paceVisible,
-          comments_visible: commentsVisible,
-        })
+        .update({ name: name.trim(), description: description.trim(), pace_visible: paceVisible, comments_visible: commentsVisible })
         .eq("id", group.id);
       if (error) throw error;
     },
@@ -570,26 +476,14 @@ function SettingsTab({ group }: { group: Group }) {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-5">
+      <form onSubmit={submit} className="space-y-4 rounded-lg border bg-card p-5">
         <div className="space-y-2">
           <Label htmlFor="settings-name">Nome do clube</Label>
-          <Input
-            id="settings-name"
-            required
-            maxLength={80}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+          <Input id="settings-name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="settings-description">Descrição</Label>
-          <Textarea
-            id="settings-description"
-            rows={2}
-            maxLength={500}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
+          <Textarea id="settings-description" rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} />
         </div>
         <SwitchRow
           id="settings-pace"
@@ -606,24 +500,17 @@ function SettingsTab({ group }: { group: Group }) {
           text="Desligado, os comentários não aparecem no espaço coletivo."
         />
         <p className="text-sm text-muted-foreground">
-          Formato ({formatLabel(group.format).toLowerCase()}) e registro em {unitLabel(group.unit)}{" "}
-          foram definidos na criação.
+          Formato ({formatLabel(group.format).toLowerCase()}) e registro em {unitLabel(group.unit)} foram definidos na criação.
         </p>
         <Button type="submit" disabled={save.isPending}>
           Salvar ajustes
         </Button>
       </form>
-      <div className="rounded-2xl border border-destructive/30 bg-card p-5">
+      <div className="rounded-lg border border-destructive/30 bg-card p-5">
         <h2 className="text-xl font-semibold">Excluir clube</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Apaga desafios, registros e comentários de todos. Não dá para desfazer.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Apaga desafios, registros e comentários de todos. Não dá para desfazer.</p>
         <ConfirmButton
-          trigger={
-            <Button variant="destructive" className="mt-3">
-              Excluir clube
-            </Button>
-          }
+          trigger={<Button variant="destructive" className="mt-3">Excluir clube</Button>}
           title="Excluir este clube?"
           description="Todos os desafios, registros de leitura e comentários serão apagados para sempre."
           confirmLabel="Excluir"

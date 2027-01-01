@@ -49,9 +49,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/clubes/$groupId/desafios/$challengeId")({
   head: () => ({
-    meta: pageMeta("Desafio — Library Rats", "Registre sua leitura e acompanhe o clube.", {
-      private: true,
-    }),
+    meta: pageMeta("Desafio — Library Rats", "Registre sua leitura e acompanhe o clube.", { private: true }),
   }),
   loader: async ({ context, params }) => {
     const qc = context.queryClient;
@@ -115,27 +113,20 @@ function ChallengePage() {
 
       <header>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={status === "active" ? "default" : "secondary"}>
-            {STATUS_LABEL[status]}
-          </Badge>
+          <Badge variant={status === "active" ? "default" : "secondary"}>{STATUS_LABEL[status]}</Badge>
           <Badge variant="secondary">{ruleLabel(challenge.scoring_rule, group.unit)}</Badge>
         </div>
-        <h1 className="mt-2 text-3xl font-semibold">{challenge.name}</h1>
+        <h1 className="mt-2 font-display text-3xl font-semibold">{challenge.name}</h1>
         <p className="text-muted-foreground">
           {formatDay(challenge.starts_on)} a {formatDay(challenge.ends_on)}
         </p>
         {group.format === "shared" && challenge.book_title ? (
-          <p className="mt-3 rounded-2xl bg-accent p-4 text-accent-foreground">
+          <p className="mt-3 rounded-lg bg-accent p-4 text-accent-foreground">
             <span className="block text-sm">
-              Livro do clube ·{" "}
-              {challenge.book_source === "roulette"
-                ? "sorteado na roleta"
-                : "escolhido pelo administrador"}
+              Livro do clube · {challenge.book_source === "roulette" ? "sorteado na roleta" : "escolhido pelo administrador"}
             </span>
-            <span className="block font-display text-xl font-semibold">{challenge.book_title}</span>
-            {challenge.book_author ? (
-              <span className="block text-sm">{challenge.book_author}</span>
-            ) : null}
+            <span className="block text-xl font-semibold tracking-tight">{challenge.book_title}</span>
+            {challenge.book_author ? <span className="block text-sm">{challenge.book_author}</span> : null}
           </p>
         ) : null}
       </header>
@@ -154,11 +145,7 @@ function ChallengePage() {
 
       {isAdmin ? (
         <ConfirmButton
-          trigger={
-            <Button variant="ghost" className="text-destructive">
-              Excluir desafio
-            </Button>
-          }
+          trigger={<Button variant="ghost" className="text-destructive">Excluir desafio</Button>}
           title="Excluir este desafio?"
           description="Os registros de leitura e livros concluídos deste desafio serão apagados para sempre."
           confirmLabel="Excluir"
@@ -169,17 +156,9 @@ function ChallengePage() {
   );
 }
 
-function Section({
-  title,
-  children,
-  className,
-}: {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
+function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5", className)}>
+    <section className={cn("rounded-lg border bg-card p-5", className)}>
       <h2 className="text-xl font-semibold">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
@@ -188,15 +167,7 @@ function Section({
 
 /* ---------- Choosing the book of a shared reading ---------- */
 
-function BookSelection({
-  challenge,
-  userId,
-  isAdmin,
-}: {
-  challenge: Challenge;
-  userId: string;
-  isAdmin: boolean;
-}) {
+function BookSelection({ challenge, userId, isAdmin }: { challenge: Challenge; userId: string; isAdmin: boolean }) {
   const { data: nominations } = useSuspenseQuery(nominationsQuery(challenge.id));
   const mine = nominations.find((n) => n.user_id === userId);
   const [title, setTitle] = useState(mine?.title ?? "");
@@ -240,22 +211,11 @@ function BookSelection({
         <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="nom-title">Título</Label>
-            <Input
-              id="nom-title"
-              required
-              maxLength={200}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
+            <Input id="nom-title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="nom-author">Autor (opcional)</Label>
-            <Input
-              id="nom-author"
-              maxLength={200}
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-            />
+            <Input id="nom-author" maxLength={200} value={author} onChange={(e) => setAuthor(e.target.value)} />
           </div>
           <div>
             <Button type="submit" disabled={nominate.isPending || !title.trim()}>
@@ -295,9 +255,7 @@ function BookSelection({
               <Roulette
                 entries={nominations.map((n) => ({ id: n.id, title: n.title }))}
                 onSpin={async () => {
-                  const { data, error } = await supabase.rpc("draw_book", {
-                    _challenge_id: challenge.id,
-                  });
+                  const { data, error } = await supabase.rpc("draw_book", { _challenge_id: challenge.id });
                   if (error) {
                     toast.error(friendlyError(error));
                     throw error;
@@ -310,9 +268,7 @@ function BookSelection({
                 }}
               />
             ) : (
-              <p className="text-sm text-muted-foreground">
-                A roleta aparece quando houver pelo menos um livro indicado.
-              </p>
+              <p className="text-sm text-muted-foreground">A roleta aparece quando houver pelo menos um livro indicado.</p>
             )}
           </div>
           <div className="mt-4 flex justify-center">
@@ -324,9 +280,8 @@ function BookSelection({
           </div>
         </Section>
       ) : (
-        <p className="rounded-2xl bg-highlight-soft p-4 text-sm font-medium text-highlight-foreground">
-          O administrador vai girar a roleta ou escolher o livro. Depois disso, o registro de
-          leitura é liberado.
+        <p className="rounded-lg bg-highlight-soft p-4 text-sm font-medium text-highlight-foreground">
+          O administrador vai girar a roleta ou escolher o livro. Depois disso, o registro de leitura é liberado.
         </p>
       )}
     </>
@@ -350,11 +305,7 @@ function PickBookDialog({
     mutationFn: async () => {
       const { error } = await supabase
         .from("challenges")
-        .update({
-          book_title: title.trim(),
-          book_author: author.trim() || null,
-          book_source: "admin",
-        })
+        .update({ book_title: title.trim(), book_author: author.trim() || null, book_source: "admin" })
         .eq("id", challenge.id);
       if (error) throw error;
     },
@@ -403,22 +354,11 @@ function PickBookDialog({
           ) : null}
           <div className="space-y-2">
             <Label htmlFor="pick-title">Título</Label>
-            <Input
-              id="pick-title"
-              required
-              maxLength={200}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-            />
+            <Input id="pick-title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="pick-author">Autor (opcional)</Label>
-            <Input
-              id="pick-author"
-              maxLength={200}
-              value={author}
-              onChange={(e) => setAuthor(e.target.value)}
-            />
+            <Input id="pick-author" maxLength={200} value={author} onChange={(e) => setAuthor(e.target.value)} />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={pick.isPending || !title.trim()}>
@@ -439,12 +379,7 @@ interface CardProps {
   userId: string;
 }
 
-function CheckInCard({
-  group,
-  challenge,
-  userId,
-  status,
-}: CardProps & { status: "upcoming" | "active" | "ended" }) {
+function CheckInCard({ group, challenge, userId, status }: CardProps & { status: "upcoming" | "active" | "ended" }) {
   const today = todayString();
   const lastDay = challenge.ends_on < today ? challenge.ends_on : today;
   const [amount, setAmount] = useState("");
@@ -504,9 +439,7 @@ function CheckInCard({
   if (status === "upcoming") {
     return (
       <Section title="Registrar leitura">
-        <p className="text-muted-foreground">
-          O desafio começa em {formatDay(challenge.starts_on)}.
-        </p>
+        <p className="text-muted-foreground">O desafio começa em {formatDay(challenge.starts_on)}.</p>
       </Section>
     );
   }
@@ -514,8 +447,7 @@ function CheckInCard({
   function submit(event: FormEvent) {
     event.preventDefault();
     const n = Number(amount);
-    if (!Number.isInteger(n) || n < 1 || n > 5000)
-      return void toast.error("Informe um número entre 1 e 5000.");
+    if (!Number.isInteger(n) || n < 1 || n > 5000) return void toast.error("Informe um número entre 1 e 5000.");
     checkIn.mutate();
   }
 
@@ -553,22 +485,12 @@ function CheckInCard({
         {!shared ? (
           <div className="space-y-2">
             <Label htmlFor="ci-book">Livro (opcional)</Label>
-            <Input
-              id="ci-book"
-              maxLength={200}
-              value={bookTitle}
-              onChange={(e) => setBookTitle(e.target.value)}
-            />
+            <Input id="ci-book" maxLength={200} value={bookTitle} onChange={(e) => setBookTitle(e.target.value)} />
           </div>
         ) : null}
         <div className="space-y-2">
           <Label htmlFor="ci-note">Anotação (opcional)</Label>
-          <Input
-            id="ci-note"
-            maxLength={500}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
+          <Input id="ci-note" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
         <div className="sm:col-span-2">
           <Button type="submit" size="lg" disabled={checkIn.isPending}>
@@ -582,23 +504,12 @@ function CheckInCard({
         {myBooks.length > 0 ? (
           <ul className="mt-2 space-y-2">
             {myBooks.map((b) => (
-              <li
-                key={b.id}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
-              >
+              <li key={b.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
                 <BookCheck className="size-5 text-primary" aria-hidden="true" />
                 <span className="truncate">
-                  {b.title}{" "}
-                  <span className="text-sm text-muted-foreground">
-                    · {formatDay(b.finished_on)}
-                  </span>
+                  {b.title} <span className="text-sm text-muted-foreground">· {formatDay(b.finished_on)}</span>
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Desmarcar ${b.title}`}
-                  onClick={() => unfinish.mutate(b.id)}
-                >
+                <Button variant="ghost" size="icon-sm" aria-label={`Desmarcar ${b.title}`} onClick={() => unfinish.mutate(b.id)}>
                   <Trash2 aria-hidden="true" />
                 </Button>
               </li>
@@ -607,12 +518,7 @@ function CheckInCard({
         ) : null}
         {shared ? (
           myBooks.length === 0 ? (
-            <Button
-              variant="outline"
-              className="mt-3"
-              disabled={finish.isPending}
-              onClick={() => finish.mutate()}
-            >
+            <Button variant="outline" className="mt-3" disabled={finish.isPending} onClick={() => finish.mutate()}>
               <BookCheck aria-hidden="true" /> Concluí o livro
             </Button>
           ) : null
@@ -626,19 +532,9 @@ function CheckInCard({
           >
             <div className="space-y-2">
               <Label htmlFor="done-title">Título do livro que terminei</Label>
-              <Input
-                id="done-title"
-                required
-                maxLength={200}
-                value={doneTitle}
-                onChange={(e) => setDoneTitle(e.target.value)}
-              />
+              <Input id="done-title" required maxLength={200} value={doneTitle} onChange={(e) => setDoneTitle(e.target.value)} />
             </div>
-            <Button
-              type="submit"
-              variant="outline"
-              disabled={finish.isPending || !doneTitle.trim()}
-            >
+            <Button type="submit" variant="outline" disabled={finish.isPending || !doneTitle.trim()}>
               Concluir
             </Button>
           </form>
@@ -651,7 +547,7 @@ function CheckInCard({
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-xl bg-muted p-3">
-      <p className="font-display text-2xl font-semibold">{value}</p>
+      <p className="text-2xl font-semibold tabular-nums tracking-tight">{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
@@ -671,8 +567,7 @@ function MyPace({ group, challenge, userId }: CardProps) {
       </div>
       <p className="mt-3 inline-flex items-center gap-2 text-sm text-muted-foreground">
         <Flame className="size-4 text-highlight" aria-hidden="true" />
-        {me?.booksFinished ?? 0}{" "}
-        {(me?.booksFinished ?? 0) === 1 ? "livro concluído" : "livros concluídos"} neste desafio
+        {me?.booksFinished ?? 0} {(me?.booksFinished ?? 0) === 1 ? "livro concluído" : "livros concluídos"} neste desafio
       </p>
     </Section>
   );
@@ -699,8 +594,7 @@ function Ranking({ group, challenge, userId }: CardProps) {
       <Section title="Ranking">
         <p className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 text-muted-foreground">
           <EyeOff className="mt-0.5 size-5" aria-hidden="true" />
-          Neste clube o ritmo de cada pessoa fica oculto. Todos veem apenas o progresso do clube,
-          sem posições individuais.
+          Neste clube o ritmo de cada pessoa fica oculto. Todos veem apenas o progresso do clube, sem posições individuais.
         </p>
       </Section>
     );
@@ -712,19 +606,13 @@ function Ranking({ group, challenge, userId }: CardProps) {
     <Section title={`Ranking · ${ruleLabel(rule, group.unit)}`}>
       <ol className="space-y-3">
         {ranked.map((m) => (
-          <li
-            key={m.userId}
-            className="grid grid-cols-[1.5rem_auto_minmax(0,1fr)] items-center gap-3"
-          >
-            <span className="text-center font-display text-lg font-semibold">{m.position}</span>
+          <li key={m.userId} className="grid grid-cols-[1.5rem_auto_minmax(0,1fr)] items-center gap-3">
+            <span className="text-center text-lg font-semibold tabular-nums">{m.position}</span>
             <UserAvatar name={m.name} path={m.avatarPath} />
             <div className="min-w-0">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="truncate font-semibold">
-                  {m.name}{" "}
-                  {m.userId === userId ? (
-                    <span className="font-normal text-muted-foreground">(você)</span>
-                  ) : null}
+                  {m.name} {m.userId === userId ? <span className="font-normal text-muted-foreground">(você)</span> : null}
                 </span>
                 <span className="shrink-0 text-sm">
                   <strong>{m.score}</strong> {scoreLabel(rule, group.unit, m.score)}
@@ -732,10 +620,7 @@ function Ranking({ group, challenge, userId }: CardProps) {
               </div>
               <div className="mt-1 h-2 rounded-full bg-muted">
                 <div
-                  className={cn(
-                    "h-2 rounded-full",
-                    m.userId === userId ? "bg-highlight" : "bg-primary",
-                  )}
+                  className={cn("h-2 rounded-full", m.userId === userId ? "bg-highlight" : "bg-primary")}
                   style={{ width: `${(m.score / top) * 100}%` }}
                 />
               </div>
@@ -768,15 +653,11 @@ function RecentCheckIns({ group, challenge, userId }: CardProps) {
           {checkIns.map((c) => {
             const name = c.profiles?.name || "Leitor";
             return (
-              <li
-                key={c.id}
-                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3"
-              >
+              <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
                 <UserAvatar name={name} path={c.profiles?.avatar_url} />
                 <div className="min-w-0">
                   <p className="truncate">
-                    <span className="font-semibold">{name}</span> leu {c.amount}{" "}
-                    {unitLabel(group.unit, c.amount)}
+                    <span className="font-semibold">{name}</span> leu {c.amount} {unitLabel(group.unit, c.amount)}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">
                     {formatDay(c.read_on)}
@@ -785,12 +666,7 @@ function RecentCheckIns({ group, challenge, userId }: CardProps) {
                   </p>
                 </div>
                 {c.user_id === userId ? (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Apagar registro"
-                    onClick={() => remove.mutate(c.id)}
-                  >
+                  <Button variant="ghost" size="icon-sm" aria-label="Apagar registro" onClick={() => remove.mutate(c.id)}>
                     <Trash2 aria-hidden="true" />
                   </Button>
                 ) : null}
